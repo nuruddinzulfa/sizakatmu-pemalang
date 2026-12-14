@@ -40,7 +40,7 @@ class SpkSawEngineTest extends TestCase
         $override->assertOk()
             ->assertJsonPath('data.normalized_weights.c2', 0.6);
 
-        $created = $this->postJson('/api/v1/mustahiks', [
+        $payload = [
             'full_name' => 'Ibu Wagirah',
             'district_slug' => 'belik',
             'ashnaf_category' => 'Fakir',
@@ -50,7 +50,18 @@ class SpkSawEngineTest extends TestCase
             'c3_house' => 1,
             'c4_vulnerable' => 5,
             'c5_urgency' => 5,
-        ]);
+        ];
+
+        // Unauthenticated public request must be rejected (401)
+        $this->postJson('/api/v1/mustahiks', $payload)->assertUnauthorized();
+
+        // Login as Admin Zakat
+        $token = $this->postJson('/api/v1/auth/login', [
+            'email' => 'admin@lazismupemalang.org',
+            'password' => 'lazismu2026',
+        ])->assertOk()->json('data.token');
+
+        $created = $this->withToken($token)->postJson('/api/v1/mustahiks', $payload);
 
         $created->assertCreated()
             ->assertJsonPath('data.spk.ranked.0.name', 'Ibu Wagirah')

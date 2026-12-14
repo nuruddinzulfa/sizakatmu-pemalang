@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { SubtleShaderCanvas } from './components/SubtleShaderCanvas';
-import { backendApi } from './lib/api';
+import { AdminAmilPortal } from './components/AdminAmilPortal';
+import { type AuthUser, backendApi, getStoredAuthToken } from './lib/api';
 
 interface DistrictItem {
   id: string;
@@ -889,6 +890,8 @@ export default function App() {
   // Navigation & Modal State
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeOverlayView, setActiveOverlayView] = useState<'verify' | 'portal' | null>(null);
+  const [adminPortalOpen, setAdminPortalOpen] = useState(false);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [verifySerialInput, setVerifySerialInput] = useState('BSZ-PML-2026-00142');
   const [bszRecords, setBszRecords] = useState<BszRecord[]>(INITIAL_BSZ_RECORDS);
   const [latestIssuedBsz, setLatestIssuedBsz] = useState<BszRecord | null>(null);
@@ -898,6 +901,7 @@ export default function App() {
       if (e.key === 'Escape') {
         setActiveOverlayView(null);
         setSelectedMomentModal(null);
+        setAdminPortalOpen(false);
         setMobileMenuOpen(false);
       }
     };
@@ -935,6 +939,12 @@ export default function App() {
       }
       if (txRes?.data?.length) {
         setBszRecords(txRes.data);
+      }
+      if (getStoredAuthToken()) {
+        const meRes = await backendApi.me();
+        if (active && meRes?.data) {
+          setAuthUser(meRes.data);
+        }
       }
     };
     syncFromBackend();
@@ -1573,6 +1583,14 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setAdminPortalOpen(true)}
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/25 text-[13px] font-semibold text-white/90 hover:bg-white/10 hover:text-white transition-colors focus-ring-dark"
+            >
+              <span>{authUser ? `Admin (${authUser.role.toUpperCase()})` : 'Portal Amil'}</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setActiveOverlayView('portal')}
@@ -2774,88 +2792,30 @@ export default function App() {
             </div>
           </div>
 
-          {/* Amil Handover Panel */}
-          <div className="mt-8 rounded-[14px] bg-[#F8F9FA] border border-[#E4E4E7] p-6 sm:p-7">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-              <div className="lg:col-span-5 space-y-2">
-                <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#EA580C]">
-                  Simulasi Amil Lapangan
-                </span>
-                <h3 className="text-[22px] font-bold text-[#18181B]">
-                  Konfirmasi Serah Terima Mustahik
-                </h3>
-                <p className="text-[15px] text-[#52525B] leading-[1.55]">
-                  Pilih kandidat mustahik berstatus <strong>Siap Salur</strong> dari peringkat SAW untuk memperbarui data penyaluran Pemalang dan rasio ACR.
-                </p>
-              </div>
+          {/* Panel Terkunci untuk Petugas Amil & Admin (Tidak bisa diklik publik) */}
+          <div className="mt-8 rounded-[14px] bg-[#F8F9FA] border border-[#E4E4E7] p-6 sm:p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="space-y-1.5 max-w-2xl">
+              <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#EA580C]">
+                Akses Terproteksi · Khusus Petugas Lazismu Pemalang
+              </span>
+              <h3 className="text-[20px] sm:text-[22px] font-bold text-[#18181B]">
+                Kelola Data Mustahik & Konfirmasi Serah Terima Amil
+              </h3>
+              <p className="text-[15px] text-[#52525B] leading-[1.55]">
+                Demi keamanan dan akuntabilitas dana zakat, penambahan calon mustahik, penyimpanan bobot permanen SAW, dan konfirmasi serah terima lapangan hanya dapat dilakukan melalui <strong>Portal Admin & Amil</strong> yang terkunci login.
+              </p>
+            </div>
 
-              <form onSubmit={handleConfirmAmilDisbursement} className="lg:col-span-7 space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor="amil-mustahik-select" className="block text-[13px] font-semibold text-[#3F3F46] mb-1.5">
-                      Kandidat Mustahik (Prioritas SAW)
-                    </label>
-                    <div className="relative">
-                      <select
-                        id="amil-mustahik-select"
-                        value={selectedMustahikId}
-                        onChange={(e) => setSelectedMustahikId(e.target.value)}
-                        disabled={pendingMustahik.length === 0}
-                        className="w-full h-[46px] pl-3.5 pr-10 rounded-[10px] bg-white border border-[#D4D4D8] text-[14px] font-semibold text-[#18181B] appearance-none focus-ring"
-                      >
-                        {pendingMustahik.length > 0 ? (
-                          pendingMustahik.map((m) => (
-                            <option key={m.id} value={m.id}>
-                              {m.name} (Kec. {m.districtName}, {formatRupiah(m.recommendedGrant)})
-                            </option>
-                          ))
-                        ) : (
-                          <option value="">Seluruh kandidat telah tersalurkan</option>
-                        )}
-                      </select>
-                      <IconChevronDown className="w-4 h-4 text-[#71717A] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label htmlFor="amil-note-input" className="block text-[13px] font-semibold text-[#3F3F46] mb-1.5">
-                      Catatan Berita Acara Amil
-                    </label>
-                    <input
-                      id="amil-note-input"
-                      type="text"
-                      value={amilNoteInput}
-                      onChange={(e) => setAmilNoteInput(e.target.value)}
-                      className="w-full h-[46px] px-3.5 rounded-[10px] bg-white border border-[#D4D4D8] text-[14px] font-medium text-[#18181B] focus-ring"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <button
-                    type="submit"
-                    disabled={pendingMustahik.length === 0}
-                    className="btn-directional h-[44px] px-6 rounded-full bg-[#EA580C] text-white text-[14px] font-semibold inline-flex items-center gap-2 disabled:opacity-50 focus-ring"
-                    style={{ '--fill-hover': '#C2410C' } as React.CSSProperties}
-                  >
-                    <IconCheck className="w-4 h-4" />
-                    <span>Tandai Tersalurkan & Perbarui ACR</span>
-                  </button>
-
-                  <span className="text-[14px] font-semibold text-[#52525B] tabular-nums">
-                    Antrean Siap Salur: <strong className="text-[#18181B]">{pendingMustahik.length} Mustahik</strong>
-                  </span>
-                </div>
-
-                {disburseFeedback && (
-                  <div
-                    role="status"
-                    className="p-3.5 rounded-[10px] bg-[#FFF7ED] border border-[#FDBA74] text-[14px] font-semibold text-[#EA580C]"
-                  >
-                    {disburseFeedback}
-                  </div>
-                )}
-              </form>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => setAdminPortalOpen(true)}
+                className="btn-directional h-[46px] px-6 rounded-full bg-[#18120E] text-white text-[14px] font-semibold inline-flex items-center justify-center gap-2 focus-ring"
+                style={{ '--fill-hover': '#EA580C' } as React.CSSProperties}
+              >
+                <span>{authUser ? 'Buka Portal Admin & Amil' : 'Masuk Portal Admin & Amil'}</span>
+                <IconArrowRight className="w-4 h-4" />
+              </button>
             </div>
           </div>
         </div>
@@ -3518,6 +3478,27 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {/* PORTAL ADMIN ZAKAT & AMIL LAPANGAN (TERKUNCI LOGIN) */}
+      <AdminAmilPortal
+        isOpen={adminPortalOpen}
+        onClose={() => setAdminPortalOpen(false)}
+        authUser={authUser}
+        onAuthChange={setAuthUser}
+        districts={districts}
+        pendingMustahik={pendingMustahik}
+        selectedMustahikId={selectedMustahikId}
+        onSelectMustahikId={setSelectedMustahikId}
+        amilNoteInput={amilNoteInput}
+        onChangeAmilNote={setAmilNoteInput}
+        disburseFeedback={disburseFeedback}
+        onConfirmDisbursement={handleConfirmAmilDisbursement}
+        onAddMustahik={(newItem) => setMustahikList((prev) => [newItem, ...prev])}
+        weights={weights}
+        onChangeWeights={setWeights}
+        onToast={triggerToast}
+        formatRupiah={formatRupiah}
+      />
     </div>
   );
 }

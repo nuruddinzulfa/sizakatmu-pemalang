@@ -20,10 +20,20 @@ class DistributionComplianceTest extends TestCase
     {
         $before = $this->getJson('/api/v1/transparency/summary')->json('data.acr');
 
-        $confirm = $this->postJson('/api/v1/distributions/confirm', [
+        $payload = [
             'mustahik_code' => 'MST-001',
             'field_note' => 'Diserahkan langsung di Desa Belik oleh Amil Lazismu Pemalang.',
-        ]);
+        ];
+
+        // Public visitors cannot confirm disbursements without Amil/Admin login
+        $this->postJson('/api/v1/distributions/confirm', $payload)->assertUnauthorized();
+
+        $token = $this->postJson('/api/v1/auth/login', [
+            'email' => 'amil@lazismupemalang.org',
+            'password' => 'lazismu2026',
+        ])->assertOk()->json('data.token');
+
+        $confirm = $this->withToken($token)->postJson('/api/v1/distributions/confirm', $payload);
 
         $confirm->assertCreated()
             ->assertJsonPath('data.mustahik.status', 'Tersalurkan')

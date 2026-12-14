@@ -6,13 +6,34 @@ use App\Models\BszCertificate;
 use App\Models\District;
 use App\Models\Mustahik;
 use App\Models\MustahikSurvey;
+use App\Models\User;
 use App\Models\ZakatTransaction;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DemoDataSeeder extends Seeder
 {
     public function run(): void
     {
+        // Seed demo Admin Zakat & Amil Lapangan accounts
+        User::updateOrCreate(
+            ['email' => 'admin@lazismupemalang.org'],
+            [
+                'name' => 'Admin Zakat Lazismu Pemalang',
+                'role' => 'admin',
+                'password' => Hash::make('lazismu2026'),
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'amil@lazismupemalang.org'],
+            [
+                'name' => 'Amil Lapangan Pemalang',
+                'role' => 'amil',
+                'password' => Hash::make('lazismu2026'),
+            ]
+        );
+
         $districts = District::all()->keyBy('slug');
 
         $mustahiks = [

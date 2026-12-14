@@ -449,6 +449,27 @@ const formatNumber = (val: number): string => {
   return (Number(val) || 0).toLocaleString('id-ID');
 };
 
+const FormattedNumberInput: React.FC<{
+  id: string;
+  value: number;
+  onChange: (val: number) => void;
+  placeholder?: string;
+  className?: string;
+}> = ({ id, value, onChange, placeholder = '0', className = '' }) => (
+  <input
+    id={id}
+    type="text"
+    inputMode="numeric"
+    placeholder={placeholder}
+    value={value > 0 ? formatNumber(value) : ''}
+    onChange={(e) => {
+      const digits = e.target.value.replace(/\D/g, '');
+      onChange(digits ? Number(digits) : 0);
+    }}
+    className={className}
+  />
+);
+
 const usePrefersReducedMotion = (): boolean => {
   const [reduced, setReduced] = useState(false);
 
@@ -1883,14 +1904,11 @@ export default function App() {
                       </label>
                       <div className="h-[46px] px-3.5 rounded-[10px] bg-white border border-[#D4D4D8] flex items-center focus-within:ring-2 focus-within:ring-[#EA580C]">
                         <span className="text-[14px] font-semibold text-[#71717A]">Rp</span>
-                        <input
+                        <FormattedNumberInput
                           id="inp-salary"
-                          type="number"
-                          min="0"
-                          step="100000"
                           value={monthlySalary}
-                          onChange={(e) => setMonthlySalary(Math.max(0, Number(e.target.value)))}
-                          className="w-full bg-transparent px-2.5 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none"
+                          onChange={setMonthlySalary}
+                          className="w-full bg-transparent px-2.5 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none placeholder:text-[#A1A1AA]"
                         />
                       </div>
                     </div>
@@ -1901,14 +1919,11 @@ export default function App() {
                       </label>
                       <div className="h-[46px] px-3.5 rounded-[10px] bg-white border border-[#D4D4D8] flex items-center focus-within:ring-2 focus-within:ring-[#EA580C]">
                         <span className="text-[14px] font-semibold text-[#71717A]">Rp</span>
-                        <input
+                        <FormattedNumberInput
                           id="inp-bonus"
-                          type="number"
-                          min="0"
-                          step="100000"
                           value={monthlyBonus}
-                          onChange={(e) => setMonthlyBonus(Math.max(0, Number(e.target.value)))}
-                          className="w-full bg-transparent px-2.5 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none"
+                          onChange={setMonthlyBonus}
+                          className="w-full bg-transparent px-2.5 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none placeholder:text-[#A1A1AA]"
                         />
                       </div>
                     </div>
@@ -1919,14 +1934,11 @@ export default function App() {
                       </label>
                       <div className="h-[46px] px-3.5 rounded-[10px] bg-white border border-[#D4D4D8] flex items-center focus-within:ring-2 focus-within:ring-[#EA580C]">
                         <span className="text-[14px] font-semibold text-[#71717A]">Rp</span>
-                        <input
+                        <FormattedNumberInput
                           id="inp-needs"
-                          type="number"
-                          min="0"
-                          step="100000"
                           value={monthlyNeeds}
-                          onChange={(e) => setMonthlyNeeds(Math.max(0, Number(e.target.value)))}
-                          className="w-full bg-transparent px-2.5 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none"
+                          onChange={setMonthlyNeeds}
+                          className="w-full bg-transparent px-2.5 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none placeholder:text-[#A1A1AA]"
                         />
                       </div>
                     </div>
@@ -1941,14 +1953,11 @@ export default function App() {
                       </label>
                       <div className="h-[46px] px-3.5 rounded-[10px] bg-white border border-[#D4D4D8] flex items-center focus-within:ring-2 focus-within:ring-[#EA580C]">
                         <span className="text-[14px] font-semibold text-[#71717A]">Rp</span>
-                        <input
+                        <FormattedNumberInput
                           id="inp-savings"
-                          type="number"
-                          min="0"
-                          step="500000"
                           value={savingsAsset}
-                          onChange={(e) => setSavingsAsset(Math.max(0, Number(e.target.value)))}
-                          className="w-full bg-transparent px-2.5 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none"
+                          onChange={setSavingsAsset}
+                          className="w-full bg-transparent px-2.5 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none placeholder:text-[#A1A1AA]"
                         />
                       </div>
                     </div>
@@ -1958,14 +1967,11 @@ export default function App() {
                       </label>
                       <div className="h-[46px] px-3.5 rounded-[10px] bg-white border border-[#D4D4D8] flex items-center focus-within:ring-2 focus-within:ring-[#EA580C]">
                         <span className="text-[14px] font-semibold text-[#71717A]">Rp</span>
-                        <input
+                        <FormattedNumberInput
                           id="inp-gold"
-                          type="number"
-                          min="0"
-                          step="500000"
                           value={goldAsset}
-                          onChange={(e) => setGoldAsset(Math.max(0, Number(e.target.value)))}
-                          className="w-full bg-transparent px-2.5 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none"
+                          onChange={setGoldAsset}
+                          className="w-full bg-transparent px-2.5 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none placeholder:text-[#A1A1AA]"
                         />
                       </div>
                     </div>
@@ -1975,14 +1981,11 @@ export default function App() {
                       </label>
                       <div className="h-[46px] px-3.5 rounded-[10px] bg-white border border-[#D4D4D8] flex items-center focus-within:ring-2 focus-within:ring-[#EA580C]">
                         <span className="text-[14px] font-semibold text-[#71717A]">Rp</span>
-                        <input
+                        <FormattedNumberInput
                           id="inp-debt-maal"
-                          type="number"
-                          min="0"
-                          step="500000"
                           value={dueDebtMaal}
-                          onChange={(e) => setDueDebtMaal(Math.max(0, Number(e.target.value)))}
-                          className="w-full bg-transparent px-2.5 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none"
+                          onChange={setDueDebtMaal}
+                          className="w-full bg-transparent px-2.5 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none placeholder:text-[#A1A1AA]"
                         />
                       </div>
                     </div>
@@ -1997,14 +2000,11 @@ export default function App() {
                       </label>
                       <div className="h-[46px] px-3.5 rounded-[10px] bg-white border border-[#D4D4D8] flex items-center focus-within:ring-2 focus-within:ring-[#EA580C]">
                         <span className="text-[14px] font-semibold text-[#71717A]">Rp</span>
-                        <input
+                        <FormattedNumberInput
                           id="inp-cap"
-                          type="number"
-                          min="0"
-                          step="1000000"
                           value={businessCapital}
-                          onChange={(e) => setBusinessCapital(Math.max(0, Number(e.target.value)))}
-                          className="w-full bg-transparent px-2.5 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none"
+                          onChange={setBusinessCapital}
+                          className="w-full bg-transparent px-2.5 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none placeholder:text-[#A1A1AA]"
                         />
                       </div>
                     </div>
@@ -2014,14 +2014,11 @@ export default function App() {
                       </label>
                       <div className="h-[46px] px-3.5 rounded-[10px] bg-white border border-[#D4D4D8] flex items-center focus-within:ring-2 focus-within:ring-[#EA580C]">
                         <span className="text-[14px] font-semibold text-[#71717A]">Rp</span>
-                        <input
+                        <FormattedNumberInput
                           id="inp-profit"
-                          type="number"
-                          min="0"
-                          step="500000"
                           value={businessProfit}
-                          onChange={(e) => setBusinessProfit(Math.max(0, Number(e.target.value)))}
-                          className="w-full bg-transparent px-2.5 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none"
+                          onChange={setBusinessProfit}
+                          className="w-full bg-transparent px-2.5 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none placeholder:text-[#A1A1AA]"
                         />
                       </div>
                     </div>
@@ -2031,14 +2028,11 @@ export default function App() {
                       </label>
                       <div className="h-[46px] px-3.5 rounded-[10px] bg-white border border-[#D4D4D8] flex items-center focus-within:ring-2 focus-within:ring-[#EA580C]">
                         <span className="text-[14px] font-semibold text-[#71717A]">Rp</span>
-                        <input
+                        <FormattedNumberInput
                           id="inp-bdebt"
-                          type="number"
-                          min="0"
-                          step="500000"
                           value={businessDebt}
-                          onChange={(e) => setBusinessDebt(Math.max(0, Number(e.target.value)))}
-                          className="w-full bg-transparent px-2.5 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none"
+                          onChange={setBusinessDebt}
+                          className="w-full bg-transparent px-2.5 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none placeholder:text-[#A1A1AA]"
                         />
                       </div>
                     </div>
@@ -2052,14 +2046,11 @@ export default function App() {
                         Hasil Panen Gabah Kering (kg, Nisab 653 kg)
                       </label>
                       <div className="h-[46px] px-3.5 rounded-[10px] bg-white border border-[#D4D4D8] flex items-center justify-between focus-within:ring-2 focus-within:ring-[#EA580C]">
-                        <input
+                        <FormattedNumberInput
                           id="inp-harvest"
-                          type="number"
-                          min="0"
-                          step="50"
                           value={harvestKg}
-                          onChange={(e) => setHarvestKg(Math.max(0, Number(e.target.value)))}
-                          className="w-full bg-transparent px-1 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none"
+                          onChange={setHarvestKg}
+                          className="w-full bg-transparent px-1 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none placeholder:text-[#A1A1AA]"
                         />
                         <span className="text-[12px] font-bold uppercase text-[#71717A]">KG</span>
                       </div>
@@ -2101,14 +2092,11 @@ export default function App() {
                       </label>
                       <div className="h-[46px] px-3.5 rounded-[10px] bg-white border border-[#D4D4D8] flex items-center focus-within:ring-2 focus-within:ring-[#EA580C]">
                         <span className="text-[14px] font-semibold text-[#71717A]">Rp</span>
-                        <input
+                        <FormattedNumberInput
                           id="inp-gabah-price"
-                          type="number"
-                          min="1000"
-                          step="100"
                           value={gabahPricePerKg}
-                          onChange={(e) => setGabahPricePerKg(Math.max(1000, Number(e.target.value)))}
-                          className="w-full bg-transparent px-2.5 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none"
+                          onChange={setGabahPricePerKg}
+                          className="w-full bg-transparent px-2.5 text-[16px] font-semibold text-[#18181B] tabular-nums focus:outline-none placeholder:text-[#A1A1AA]"
                         />
                       </div>
                     </div>

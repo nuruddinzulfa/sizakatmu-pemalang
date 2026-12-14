@@ -1,0 +1,292 @@
+@import "tailwindcss";
+
+:root {
+  --gutter: clamp(20px, 3.4vw, 48px);
+  --section-y: clamp(68px, 7vw, 104px);
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+.font-bebas {
+  font-family: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-figtree {
+  font-family: "Figtree", "Helvetica Neue", Arial, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #ea580c;
+}
+
+.focus-ring-dark:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 2px #18120e, 0 0 0 4px #fdba74;
+}
+
+input[type="range"].lazismu-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 3px;
+  background: #e4e4e7;
+}
+
+input[type="range"].lazismu-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #ea580c;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(24, 18, 14, 0.24);
+  cursor: pointer;
+  transition: transform 180ms var(--ease-editorial), background-color 180ms var(--ease-editorial);
+}
+
+input[type="range"].lazismu-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  background: #c2410c;
+}
+
+/* 1. Page Wipe & Curtain Reveal */
+@keyframes heroCurtainWipe {
+  0% {
+    clip-path: inset(0 0 100% 0);
+    transform: scale(1.045);
+  }
+  100% {
+    clip-path: inset(0 0 0% 0);
+    transform: scale(1);
+  }
+}
+
+.hero-curtain-media {
+  animation: heroCurtainWipe 950ms var(--ease-editorial) both;
+  will-change: clip-path, transform;
+}
+
+.curtain-reveal {
+  clip-path: inset(0 0 14% 0);
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    clip-path 780ms var(--ease-editorial),
+    opacity 620ms var(--ease-editorial),
+    transform 780ms var(--ease-editorial);
+}
+
+.curtain-reveal.is-revealed {
+  clip-path: inset(0 0 0% 0);
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* 2. Split-Text Mask Reveal */
+.split-mask-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+
+.split-mask-inner {
+  display: inline-block;
+  transform: translate3d(0, 108%, 0);
+  opacity: 0.01;
+  transition:
+    transform 720ms var(--ease-editorial),
+    opacity 540ms var(--ease-editorial);
+  will-change: transform, opacity;
+}
+
+.is-revealed .split-mask-inner,
+.split-mask-inner.is-revealed {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+/* 3. Directional Hover Fill */
+.btn-directional {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    transform 150ms var(--ease-ui),
+    color 220ms var(--ease-ui),
+    border-color 220ms var(--ease-ui);
+}
+
+.btn-directional::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fill-hover, #c2410c);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 320ms var(--ease-editorial);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-directional:hover::before,
+  .btn-directional:focus-visible::before {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  .btn-directional:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.btn-directional:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+/* 4. Spotlight / Border Glow Card (Bento Grid) */
+.spotlight-card {
+  position: relative;
+  --mx: 50%;
+  --my: 50%;
+  --spotlight-opacity: 0;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    260px circle at var(--mx) var(--my),
+    rgba(234, 88, 12, 0.55),
+    rgba(251, 146, 60, 0.20) 45%,
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: var(--spotlight-opacity);
+  transition: opacity 240ms var(--ease-ui);
+  pointer-events: none;
+}
+
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    300px circle at var(--mx) var(--my),
+    rgba(234, 88, 12, 0.07),
+    transparent 65%
+  );
+  opacity: var(--spotlight-opacity);
+  transition: opacity 240ms var(--ease-ui);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-card:hover {
+    --spotlight-opacity: 1;
+  }
+}
+
+/* 5. Marquee / Infinite Ticker Interaktif */
+@keyframes editorialMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: editorialMarquee 34s linear infinite;
+  will-change: transform;
+}
+
+.marquee-viewport:hover .marquee-track,
+.marquee-viewport:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+/* 6. Shared Element / Morphing Modal */
+@keyframes modalMorphIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.965);
+    clip-path: inset(4% 2% 4% 2% round 16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    clip-path: inset(0% 0% 0% 0% round 16px);
+  }
+}
+
+.modal-morph-in {
+  animation: modalMorphIn 320ms var(--ease-editorial) both;
+}
+
+/* 7. Horizontal Scroll Track scrollbar styling */
+.horizontal-track {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(234, 88, 12, 0.4) transparent;
+}
+
+.horizontal-track::-webkit-scrollbar {
+  height: 6px;
+}
+
+.horizontal-track::-webkit-scrollbar-track {
+  background: #f4f4f5;
+  border-radius: 999px;
+}
+
+.horizontal-track::-webkit-scrollbar-thumb {
+  background: rgba(234, 88, 12, 0.42);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-curtain-media,
+  .modal-morph-in,
+  .marquee-track {
+    animation: none !important;
+  }
+
+  .curtain-reveal,
+  .split-mask-inner {
+    clip-path: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .btn-directional::before {
+    transition: none !important;
+  }
+}

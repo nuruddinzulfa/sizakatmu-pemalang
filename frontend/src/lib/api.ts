@@ -2,27 +2,45 @@ export const API_BASE_URL =
   (import.meta.env.VITE_API_BASE_URL as string | undefined) ||
   'http://127.0.0.1:8000/api/v1';
 
-const TOKEN_STORAGE_KEY = 'sizakatmu_amil_token';
+const ADMIN_TOKEN_KEY = 'sizakatmu_admin_token';
+const MUZAKKI_TOKEN_KEY = 'sizakatmu_muzakki_token';
 
 export interface AuthUser {
   id: number;
   name: string;
   email: string;
-  role: 'admin' | 'amil';
+  role: 'admin' | 'amil' | 'muzakki';
 }
 
-export const getStoredAuthToken = (): string | null => {
+export const getAdminToken = (): string | null => {
   try {
-    return window.localStorage.getItem(TOKEN_STORAGE_KEY);
+    return window.localStorage.getItem(ADMIN_TOKEN_KEY);
   } catch {
     return null;
   }
 };
 
-export const setStoredAuthToken = (token: string | null) => {
+export const setAdminToken = (token: string | null) => {
   try {
-    if (token) window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
-    else window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+    if (token) window.localStorage.setItem(ADMIN_TOKEN_KEY, token);
+    else window.localStorage.removeItem(ADMIN_TOKEN_KEY);
+  } catch {
+    // ignore storage errors
+  }
+};
+
+export const getMuzakkiToken = (): string | null => {
+  try {
+    return window.localStorage.getItem(MUZAKKI_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+};
+
+export const setMuzakkiToken = (token: string | null) => {
+  try {
+    if (token) window.localStorage.setItem(MUZAKKI_TOKEN_KEY, token);
+    else window.localStorage.removeItem(MUZAKKI_TOKEN_KEY);
   } catch {
     // ignore storage errors
   }
@@ -30,24 +48,71 @@ export const setStoredAuthToken = (token: string | null) => {
 
 async function apiFetch<T>(
   path: string,
-  options?: RequestInit & { auth?: boolean }
+  options?: RequestInit & { authScope?: 'admin' | 'muzakki' }
 ): Promise<T | null> {
   try {
-    const token = options?.auth ? getStoredAuthToken() : null;
+    const token =
+      options?.authScope === 'admin'
+        ? getAdminToken()
+        : options?.authScope === 'muzakki'
+        ? getMuzakkiToken()
+        : null;
+
+    const isFormData = options?.body instanceof FormData;
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    };
+
     const res = await fetch(`${API_BASE_URL}${path}`, {
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(options?.headers || {}),
-      },
       ...options,
+      headers: {
+        ...headers,
+        ...((options?.headers as Record<string, string>) || {}),
+      },
     });
     if (!res.ok) return null;
     return (await res.json()) as T;
   } catch {
     return null;
   }
+}
+
+export interface ApiDistrictItem {
+  id: string;
+  name: string;
+  subRegion: 'Timur' | 'Tengah' | 'Selatan';
+  mustahikCount: number;
+  distributedCount?: number;
+  readyCount?: number;
+  disbursedAmount: number;
+  collectedAmount?: number;
+  muzakkiCount: number;
+  allocationShare: number;
+  priorityStar: boolean;
+  leadProgram: string;
+  ashnafBreakdown: string;
+}
+
+export interface ApiSubRegionSummary {
+  name: 'Timur' | 'Tengah' | 'Selatan';
+  districtCount: number;
+  disbursedAmount: number;
+  collectedAmount: number;
+  mustahikCount: number;
+  distributedCount: number;
+}
+
+export interface ApiPublicDistribution {
+  id: number;
+  districtId: string;
+  districtName: string;
+  subRegion: string;
+  ashnaf: string;
+  amount: number;
+  fieldNote: string;
+  distributedAt: string;
 }
 
 export interface ApiTransparencyResponse {
@@ -57,44 +122,79 @@ export interface ApiTransparencyResponse {
       totalCollected: number;
       totalDisbursed: number;
       totalMustahik: number;
+      totalDistributedMustahik?: number;
       totalMuzakki: number;
       ratio: number;
       category: string;
     };
-    districts: Array<{
-      id: string;
-      name: string;
-      subRegion: 'Timur' | 'Tengah' | 'Selatan';
-      mustahikCount: number;
-      disbursedAmount: number;
-      muzakkiCount: number;
-      allocationShare: number;
-      priorityStar: boolean;
-      leadProgram: string;
-      ashnafBreakdown: string;
-    }>;
+    subRegions?: ApiSubRegionSummary[];
+    districts: ApiDistrictItem[];
+    recentDistributions?: ApiPublicDistribution[];
   };
+}
+
+export interface ApiMustahikRow {
+  id: string;
+  db_id?: number;
+  rank?: number;
+  name: string;
+  districtId: string;
+  districtName: string;
+  ashnaf: string;
+  c1_income: number;
+  c2_dependents: number;
+  c3_house: number;
+  c4_vulnerable: number;
+  c5_urgency: number;
+  recommendedGrant: number;
+  status: 'Siap Salur' | 'Tersalurkan';
+  disbursedNote: string;
+  r?: {
+    r1: number;
+    r2: number;
+    r3: number;
+    r4: number;
+    r5: number;
+  };
+  preferenceV?: number;
 }
 
 export interface ApiSpkResponse {
   status: string;
   data: {
-    ranked: Array<{
-      id: string;
-      name: string;
-      districtId: string;
-      districtName: string;
-      ashnaf: string;
-      c1_income: number;
-      c2_dependents: number;
-      c3_house: number;
-      c4_vulnerable: number;
-      c5_urgency: number;
-      recommendedGrant: number;
-      status: 'Siap Salur' | 'Tersalurkan';
-      disbursedNote: string;
-    }>;
+    raw_weights: { c1: number; c2: number; c3: number; c4: number; c5: number };
+    normalized_weights: { c1: number; c2: number; c3: number; c4: number; c5: number };
+    ranked: ApiMustahikRow[];
   };
+}
+
+export interface ApiAdminDistribution {
+  id: number;
+  batchCode: string | null;
+  mustahikCode: string | null;
+  mustahikName: string | null;
+  ashnaf: string | null;
+  districtId: string | null;
+  districtName: string | null;
+  amount: number;
+  fieldNote: string | null;
+  status: string;
+  distributedAt: string | null;
+}
+
+export interface ApiStoryItem {
+  id?: number;
+  code: string;
+  ashnaf: string;
+  region: string;
+  amount: string;
+  title: string;
+  description: string;
+  fieldNote: string;
+  beneficiariesCount: string;
+  targetSubRegion: 'Timur' | 'Tengah' | 'Selatan';
+  image: string;
+  fallbackBg: string;
 }
 
 export interface ApiBszRecord {
@@ -111,16 +211,36 @@ export interface ApiBszRecord {
 }
 
 export const backendApi = {
-  login: (email: string, password: string) =>
+  // Auth
+  loginAdmin: (email: string, password: string) =>
     apiFetch<{ status: string; data: { token: string; user: AuthUser } }>('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, scope: 'admin_amil' }),
     }),
-  me: () => apiFetch<{ status: string; data: AuthUser }>('/auth/me', { auth: true }),
-  logout: () => apiFetch<{ status: string }>('/auth/logout', { method: 'POST', auth: true }),
+  meAdmin: () => apiFetch<{ status: string; data: AuthUser }>('/auth/me', { authScope: 'admin' }),
+  logoutAdmin: () =>
+    apiFetch<{ status: string }>('/auth/logout', { method: 'POST', authScope: 'admin' }),
+
+  loginMuzakki: (email: string, password: string) =>
+    apiFetch<{ status: string; data: { token: string; user: AuthUser } }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password, scope: 'muzakki' }),
+    }),
+  meMuzakki: () =>
+    apiFetch<{ status: string; data: AuthUser }>('/auth/me', { authScope: 'muzakki' }),
+  logoutMuzakki: () =>
+    apiFetch<{ status: string }>('/auth/logout', { method: 'POST', authScope: 'muzakki' }),
+
+  // Public transparency & stories
   getTransparency: () => apiFetch<ApiTransparencyResponse>('/transparency/summary'),
-  getSpkEvaluate: () => apiFetch<ApiSpkResponse>('/spk/evaluate'),
-  getTransactions: () => apiFetch<{ status: string; data: ApiBszRecord[] }>('/muzakki/transactions'),
+  getStories: () => apiFetch<{ status: string; data: ApiStoryItem[] }>('/stories'),
+  verifyBsz: (serial: string) =>
+    apiFetch<{ status: string; valid: boolean; data?: ApiBszRecord }>(
+      `/bsz/verify/${encodeURIComponent(serial.trim())}`
+    ),
+  getBszPdfUrl: (serial: string) => `${API_BASE_URL}/bsz/${encodeURIComponent(serial)}/pdf`,
+
+  // Muzakki checkout & personal history
   checkoutZakat: (payload: {
     muzakki_name: string;
     district_slug: string;
@@ -131,6 +251,31 @@ export const backendApi = {
   }) =>
     apiFetch<{ status: string; data: { bsz: ApiBszRecord } }>('/zakat/checkout', {
       method: 'POST',
+      authScope: getMuzakkiToken() ? 'muzakki' : undefined,
+      body: JSON.stringify(payload),
+    }),
+  getMyTransactions: () =>
+    apiFetch<{ status: string; data: ApiBszRecord[] }>('/muzakki/transactions', {
+      authScope: 'muzakki',
+    }),
+
+  // Admin & Amil protected SPK SAW + Mustahik CRUD
+  getSpkEvaluate: (weights?: { c1: number; c2: number; c3: number; c4: number; c5: number }) => {
+    const qs = weights
+      ? `?c1=${weights.c1}&c2=${weights.c2}&c3=${weights.c3}&c4=${weights.c4}&c5=${weights.c5}`
+      : '';
+    return apiFetch<ApiSpkResponse>(`/spk/evaluate${qs}`, { authScope: 'admin' });
+  },
+  updateCriteriaWeights: (payload: {
+    c1: number;
+    c2: number;
+    c3: number;
+    c4: number;
+    c5: number;
+  }) =>
+    apiFetch<{ status: string; message: string; data: ApiSpkResponse['data'] }>('/spk/criteria', {
+      method: 'PUT',
+      authScope: 'admin',
       body: JSON.stringify(payload),
     }),
   createMustahik: (payload: {
@@ -144,22 +289,78 @@ export const backendApi = {
     c4_vulnerable: number;
     c5_urgency: number;
   }) =>
-    apiFetch<{ status: string; message: string; data: { spk: ApiSpkResponse['data'] } }>('/mustahiks', {
-      method: 'POST',
-      auth: true,
-      body: JSON.stringify(payload),
-    }),
-  updateCriteriaWeights: (payload: { c1: number; c2: number; c3: number; c4: number; c5: number }) =>
-    apiFetch<{ status: string; message: string }>('/spk/criteria', {
-      method: 'PUT',
-      auth: true,
-      body: JSON.stringify(payload),
+    apiFetch<{ status: string; message: string; data: { spk: ApiSpkResponse['data'] } }>(
+      '/mustahiks',
+      {
+        method: 'POST',
+        authScope: 'admin',
+        body: JSON.stringify(payload),
+      }
+    ),
+  updateMustahik: (
+    code: string,
+    payload: {
+      full_name: string;
+      district_slug: string;
+      ashnaf_category: string;
+      recommended_grant: number;
+      c1_income: number;
+      c2_dependents: number;
+      c3_house: number;
+      c4_vulnerable: number;
+      c5_urgency: number;
+    }
+  ) =>
+    apiFetch<{ status: string; message: string; data: { spk: ApiSpkResponse['data'] } }>(
+      `/mustahiks/${encodeURIComponent(code)}`,
+      {
+        method: 'PUT',
+        authScope: 'admin',
+        body: JSON.stringify(payload),
+      }
+    ),
+  deleteMustahik: (code: string) =>
+    apiFetch<{ status: string; message: string; data: { spk: ApiSpkResponse['data'] } }>(
+      `/mustahiks/${encodeURIComponent(code)}`,
+      {
+        method: 'DELETE',
+        authScope: 'admin',
+      }
+    ),
+
+  // Admin & Amil Distributions
+  getDistributions: () =>
+    apiFetch<{ status: string; data: ApiAdminDistribution[] }>('/distributions', {
+      authScope: 'admin',
     }),
   confirmDistribution: (payload: { mustahik_code: string; field_note: string }) =>
     apiFetch<{ status: string; message: string }>('/distributions/confirm', {
       method: 'POST',
-      auth: true,
+      authScope: 'admin',
       body: JSON.stringify(payload),
     }),
-  getBszPdfUrl: (serial: string) => `${API_BASE_URL}/bsz/${encodeURIComponent(serial)}/pdf`,
+  revertDistribution: (id: number) =>
+    apiFetch<{ status: string; message: string }>(`/distributions/${id}`, {
+      method: 'DELETE',
+      authScope: 'admin',
+    }),
+
+  // Admin & Amil Stories CRUD (supports multipart photo upload)
+  createStory: (formData: FormData) =>
+    apiFetch<{ status: string; message: string; data: ApiStoryItem }>('/stories', {
+      method: 'POST',
+      authScope: 'admin',
+      body: formData,
+    }),
+  updateStory: (id: number, formData: FormData) =>
+    apiFetch<{ status: string; message: string; data: ApiStoryItem }>(`/stories/${id}`, {
+      method: 'POST',
+      authScope: 'admin',
+      body: formData,
+    }),
+  deleteStory: (id: number) =>
+    apiFetch<{ status: string; message: string }>(`/stories/${id}`, {
+      method: 'DELETE',
+      authScope: 'admin',
+    }),
 };

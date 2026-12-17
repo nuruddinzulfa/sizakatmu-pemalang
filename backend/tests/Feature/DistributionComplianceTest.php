@@ -16,7 +16,7 @@ class DistributionComplianceTest extends TestCase
         $this->seed(DatabaseSeeder::class);
     }
 
-    public function test_amil_confirmation_updates_mustahik_district_acr_and_muzakki_tracking(): void
+    public function test_amil_confirmation_and_revert_sync_transparency_metrics_live(): void
     {
         $before = $this->getJson('/api/v1/transparency/summary')->json('data.acr');
 
@@ -31,6 +31,7 @@ class DistributionComplianceTest extends TestCase
         $token = $this->postJson('/api/v1/auth/login', [
             'email' => 'amil@lazismupemalang.org',
             'password' => 'lazismu2026',
+            'scope' => 'admin_amil',
         ])->assertOk()->json('data.token');
 
         $confirm = $this->withToken($token)->postJson('/api/v1/distributions/confirm', $payload);
@@ -39,13 +40,23 @@ class DistributionComplianceTest extends TestCase
             ->assertJsonPath('data.mustahik.status', 'Tersalurkan')
             ->assertJsonPath('data.updated_transaction_serial', 'BSZ-PML-2026-00143');
 
+        $distributionId = $confirm->json('data.distribution.id');
+
         $after = $this->getJson('/api/v1/transparency/summary')->json('data.acr');
         $this->assertEquals($before['totalDisbursed'] + 1500000, $after['totalDisbursed']);
-        $this->assertEquals($before['totalMustahik'] + 1, $after['totalMustahik']);
+        $this->assertEquals($before['totalDistributedMustahik'] + 1, $after['totalDistributedMustahik']);
 
         // Verify the previously collected BSZ transaction is now tracked as Tersalurkan
-        $verify = $this->getJson('/api/v1/bsz/verify/BSZ-PML-2026-00143');
-        $verify->assertOk()
+        $this->getJson('/api/v1/bsz/verify/BSZ-PML-2026-00143')
+            ->assertOk()
             ->assertJsonPath('data.status', 'Tersalurkan');
+
+        // Revert disbursement -> metrics must drop cleanly back to original values
+        $this->withToken($token)->deleteJson("/api/v1/distributions/{$distributionId}")
+            ->assertOk();
+
+        $reverted = $this->getJson('/api/v1/transparency/summary')->json('data.acr');
+        $this->assertEquals($before['totalDisbursed'], $reverted['totalDisbursed']);
+        $this->assertEquals($before['totalDistributedMustahik'], $reverted['totalDistributedMustahik']);
     }
 }

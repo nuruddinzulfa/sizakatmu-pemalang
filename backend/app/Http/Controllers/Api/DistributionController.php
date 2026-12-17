@@ -18,7 +18,21 @@ class DistributionController extends Controller
     {
         $items = Distribution::with(['mustahik.district', 'batch'])
             ->latest('distributed_at')
-            ->get();
+            ->get()
+            ->map(fn (Distribution $d) => [
+                'id' => $d->id,
+                'batchCode' => $d->batch?->batch_code,
+                'mustahikCode' => $d->mustahik?->code,
+                'mustahikName' => $d->mustahik?->full_name,
+                'ashnaf' => $d->mustahik?->ashnaf_category,
+                'districtId' => $d->mustahik?->district?->slug,
+                'districtName' => $d->mustahik?->district?->name,
+                'amount' => (int) $d->amount,
+                'fieldNote' => $d->field_note,
+                'status' => $d->status,
+                'distributedAt' => $d->distributed_at?->timezone('Asia/Jakarta')->format('d M Y · H:i') . ' WIB',
+            ])
+            ->values();
 
         return response()->json([
             'status' => 'ok',
@@ -40,7 +54,8 @@ class DistributionController extends Controller
             $result = $this->distributionService->confirmDisbursement(
                 $mustahik,
                 $validated['field_note'],
-                $validated['proof_photo_url'] ?? null
+                $validated['proof_photo_url'] ?? null,
+                $request->user()?->id
             );
         } catch (InvalidArgumentException $e) {
             return response()->json([
@@ -58,5 +73,16 @@ class DistributionController extends Controller
             ),
             'data' => $result,
         ], 201);
+    }
+
+    public function destroy(Distribution $distribution): JsonResponse
+    {
+        $result = $this->distributionService->revertDisbursement($distribution);
+
+        return response()->json([
+            'status' => 'ok',
+            'message' => 'Data penyaluran berhasil dibatalkan dan statistik 14 Kecamatan & ACR langsung disesuaikan.',
+            'data' => $result,
+        ]);
     }
 }

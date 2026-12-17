@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
+            'auth.token' => \App\Http\Middleware\EnsureAuthenticated::class,
             'auth.amil' => \App\Http\Middleware\EnsureAdminOrAmil::class,
         ]);
     })

@@ -74,7 +74,13 @@ class SpkSawController extends Controller
         ]);
 
         $district = District::where('slug', $validated['district_slug'])->firstOrFail();
-        $nextCode = sprintf('MST-%03d', Mustahik::count() + 1);
+
+        $nextNum = (Mustahik::max('id') ?? 0) + 1;
+        $nextCode = sprintf('MST-%03d', $nextNum);
+        while (Mustahik::where('code', $nextCode)->exists()) {
+            $nextNum++;
+            $nextCode = sprintf('MST-%03d', $nextNum);
+        }
 
         $mustahik = Mustahik::create([
             'code' => $nextCode,
@@ -105,5 +111,71 @@ class SpkSawController extends Controller
                 'spk' => $evaluation,
             ],
         ], 201);
+    }
+
+    public function updateMustahik(Request $request, string $code): JsonResponse
+    {
+        $mustahik = Mustahik::where('code', $code)->orWhere('id', $code)->firstOrFail();
+
+        $validated = $request->validate([
+            'full_name' => 'required|string|max:120',
+            'district_slug' => 'required|string|exists:districts,slug',
+            'ashnaf_category' => 'required|in:' . implode(',', Mustahik::VALID_ASHNAF),
+            'recommended_grant' => 'required|integer|min:100000',
+            'c1_income' => 'required|integer|min:1',
+            'c2_dependents' => 'required|integer|min:1|max:20',
+            'c3_house' => 'required|integer|min:1|max:5',
+            'c4_vulnerable' => 'required|integer|min:1|max:5',
+            'c5_urgency' => 'required|integer|min:1|max:5',
+        ]);
+
+        $district = District::where('slug', $validated['district_slug'])->firstOrFail();
+
+        $mustahik->update([
+            'district_id' => $district->id,
+            'full_name' => $validated['full_name'],
+            'ashnaf_category' => $validated['ashnaf_category'],
+            'recommended_grant' => $validated['recommended_grant'],
+        ]);
+
+        MustahikSurvey::updateOrCreate(
+            ['mustahik_id' => $mustahik->id],
+            [
+                'c1_income' => $validated['c1_income'],
+                'c2_dependents' => $validated['c2_dependents'],
+                'c3_house' => $validated['c3_house'],
+                'c4_vulnerable' => $validated['c4_vulnerable'],
+                'c5_urgency' => $validated['c5_urgency'],
+                'surveyed_at' => now(),
+            ]
+        );
+
+        $evaluation = $this->sawEngine->evaluate(null, true);
+
+        return response()->json([
+            'status' => 'ok',
+            'message' => 'Data mustahik & nilai survei SPK SAW berhasil diperbarui.',
+            'data' => [
+                'mustahik' => $mustahik->fresh(),
+                'spk' => $evaluation,
+            ],
+        ]);
+    }
+
+    public function destroyMustahik(string $code): JsonResponse
+    {
+        $mustahik = Mustahik::where('code', $code)->orWhere('id', $code)->firstOrFail();
+        $name = $mustahik->full_name;
+        $mustahik->delete();
+
+        $evaluation = $this->sawEngine->evaluate(null, true);
+
+        return response()->json([
+            'status' => 'ok',
+            'message' => "Data mustahik {$name} berhasil dihapus dan peringkat SAW diperbarui.",
+            'data' => [
+                'spk' => $evaluation,
+            ],
+        ]);
     }
 }

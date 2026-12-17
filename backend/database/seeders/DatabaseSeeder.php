@@ -11,6 +11,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             DistrictSeeder::class,
             SpkCriteriaSeeder::class,
+            DistributionStorySeeder::class,
             DemoDataSeeder::class,
         ]);
     }

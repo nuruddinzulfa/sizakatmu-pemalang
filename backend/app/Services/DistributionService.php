@@ -17,7 +17,8 @@ class DistributionService
     public function confirmDisbursement(
         Mustahik $mustahik,
         string $fieldNote,
-        ?string $proofPhotoUrl = null
+        ?string $proofPhotoUrl = null,
+        ?int $amilId = null
     ): array {
         if (! in_array($mustahik->ashnaf_category, Mustahik::VALID_ASHNAF, true)) {
             throw new InvalidArgumentException('Kategori mustahik tidak termasuk 8 Ashnaf yang sah.');
@@ -27,7 +28,7 @@ class DistributionService
             throw new InvalidArgumentException('Mustahik ini sudah berstatus Tersalurkan.');
         }
 
-        return DB::transaction(function () use ($mustahik, $fieldNote, $proofPhotoUrl) {
+        return DB::transaction(function () use ($mustahik, $fieldNote, $proofPhotoUrl, $amilId) {
             $mustahik->load('district');
 
             $batch = DistributionBatch::create([
@@ -40,6 +41,7 @@ class DistributionService
             $distribution = Distribution::create([
                 'batch_id' => $batch->id,
                 'mustahik_id' => $mustahik->id,
+                'amil_id' => $amilId,
                 'amount' => $mustahik->recommended_grant,
                 'proof_photo_url' => $proofPhotoUrl,
                 'field_note' => $fieldNote,
@@ -52,13 +54,6 @@ class DistributionService
                 'disbursed_note' => $fieldNote,
             ]);
 
-            $district = $mustahik->district;
-            $district->update([
-                'base_mustahik_count' => $district->base_mustahik_count + 1,
-                'base_disbursed_amount' => $district->base_disbursed_amount + $mustahik->recommended_grant,
-                'allocation_share' => min(99, $district->allocation_share + 2),
-            ]);
-
             // Link and update the oldest paid & collected muzakki transaction for fund tracking
             $trackedTx = ZakatTransaction::where('payment_status', 'paid')
                 ->where('distribution_status', 'collected')
@@ -69,10 +64,9 @@ class DistributionService
                 $trackedTx->update([
                     'distribution_status' => 'distributed',
                     'allocated_to' => sprintf(
-                        '%s (Kec. %s, Ashnaf %s)',
-                        $mustahik->full_name,
-                        $district->name,
-                        $mustahik->ashnaf_category
+                        'Penyaluran Ashnaf %s (Kec. %s)',
+                        $mustahik->ashnaf_category,
+                        $mustahik->district->name
                     ),
                 ]);
                 $batch->zakatTransactions()->attach($trackedTx->id);
@@ -82,6 +76,43 @@ class DistributionService
                 'distribution' => $distribution,
                 'mustahik' => $mustahik->fresh(['district']),
                 'updated_transaction_serial' => $trackedTx?->bszCertificate?->serial_number,
+            ];
+        });
+    }
+
+    /**
+     * Revert/cancel a disbursement so CRUD deletions reflect cleanly on 14-district totals and ACR.
+     */
+    public function revertDisbursement(Distribution $distribution): array
+    {
+        return DB::transaction(function () use ($distribution) {
+            $mustahik = $distribution->mustahik;
+            $batch = $distribution->batch;
+
+            if ($batch && $batch->batch_code !== 'BCH-PML-2026-INIT') {
+                foreach ($batch->zakatTransactions as $tx) {
+                    $tx->update([
+                        'distribution_status' => 'collected',
+                        'allocated_to' => 'Dana terhimpun siap dialokasikan sesuai SPK SAW',
+                    ]);
+                }
+                $batch->zakatTransactions()->detach();
+            }
+
+            $distribution->delete();
+
+            if ($mustahik) {
+                $stillDistributed = $mustahik->distributions()->where('status', 'distributed')->exists();
+                if (! $stillDistributed) {
+                    $mustahik->update([
+                        'status' => 'Siap Salur',
+                        'disbursed_note' => '',
+                    ]);
+                }
+            }
+
+            return [
+                'mustahik_code' => $mustahik?->code,
             ];
         });
     }

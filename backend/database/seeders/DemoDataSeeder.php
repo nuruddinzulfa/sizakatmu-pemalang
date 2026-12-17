@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\BszCertificate;
+use App\Models\Distribution;
+use App\Models\DistributionBatch;
 use App\Models\District;
 use App\Models\Mustahik;
 use App\Models\MustahikSurvey;
@@ -15,7 +17,7 @@ class DemoDataSeeder extends Seeder
 {
     public function run(): void
     {
-        // Seed demo Admin Zakat & Amil Lapangan accounts
+        // Seed demo Admin Zakat, Amil Lapangan, and Muzakki accounts
         User::updateOrCreate(
             ['email' => 'admin@lazismupemalang.org'],
             [
@@ -34,8 +36,18 @@ class DemoDataSeeder extends Seeder
             ]
         );
 
+        $demoMuzakki = User::updateOrCreate(
+            ['email' => 'muzakki@lazismupemalang.org'],
+            [
+                'name' => 'H. Budi Santoso, S.T.',
+                'role' => 'muzakki',
+                'password' => Hash::make('lazismu2026'),
+            ]
+        );
+
         $districts = District::all()->keyBy('slug');
 
+        // 14 real Mustahik across 14 districts of Kabupaten Pemalang (6 Siap Salur + 8 Tersalurkan)
         $mustahiks = [
             [
                 'code' => 'MST-001',
@@ -131,9 +143,9 @@ class DemoDataSeeder extends Seeder
                 'c3_house' => 3,
                 'c4_vulnerable' => 3,
                 'c5_urgency' => 4,
-                'recommended_grant' => 950000,
+                'recommended_grant' => 1850000,
                 'status' => 'Tersalurkan',
-                'disbursed_note' => 'Bantuan biaya pendidikan & transportasi santri pelosok.',
+                'disbursed_note' => 'Bantuan biaya pendidikan & transportasi santri pelosok Pulosari.',
             ],
             [
                 'code' => 'MST-008',
@@ -145,13 +157,106 @@ class DemoDataSeeder extends Seeder
                 'c3_house' => 2,
                 'c4_vulnerable' => 3,
                 'c5_urgency' => 3,
-                'recommended_grant' => 1100000,
+                'recommended_grant' => 2100000,
                 'status' => 'Tersalurkan',
-                'disbursed_note' => 'Pembebasan tanggungan kerja & modal usaha mandiri.',
+                'disbursed_note' => 'Pembebasan tanggungan kerja & modal usaha mandiri Petarukan.',
+            ],
+            [
+                'code' => 'MST-009',
+                'full_name' => 'Bapak Kasmadi (Petani)',
+                'district_slug' => 'ampelgading',
+                'ashnaf_category' => 'Miskin',
+                'c1_income' => 600000,
+                'c2_dependents' => 4,
+                'c3_house' => 2,
+                'c4_vulnerable' => 4,
+                'c5_urgency' => 4,
+                'recommended_grant' => 2250000,
+                'status' => 'Tersalurkan',
+                'disbursed_note' => 'Bantuan ketahanan pangan & benih padi kelompok tani Ampelgading.',
+            ],
+            [
+                'code' => 'MST-010',
+                'full_name' => 'Mbah Suminah (70 th)',
+                'district_slug' => 'bodeh',
+                'ashnaf_category' => 'Fakir',
+                'c1_income' => 380000,
+                'c2_dependents' => 2,
+                'c3_house' => 1,
+                'c4_vulnerable' => 5,
+                'c5_urgency' => 4,
+                'recommended_grant' => 2400000,
+                'status' => 'Tersalurkan',
+                'disbursed_note' => 'Program bedah rumah layak huni & sembako lansia Kecamatan Bodeh.',
+            ],
+            [
+                'code' => 'MST-011',
+                'full_name' => 'Ibu Sri Wahyuni',
+                'district_slug' => 'taman',
+                'ashnaf_category' => 'Gharimin',
+                'c1_income' => 880000,
+                'c2_dependents' => 4,
+                'c3_house' => 2,
+                'c4_vulnerable' => 3,
+                'c5_urgency' => 4,
+                'recommended_grant' => 2650000,
+                'status' => 'Tersalurkan',
+                'disbursed_note' => 'Bantuan gerobak usaha mikro & pemulihan modal keluarga Taman.',
+            ],
+            [
+                'code' => 'MST-012',
+                'full_name' => 'Keluarga Bapak Tarjuki',
+                'district_slug' => 'randudongkal',
+                'ashnaf_category' => 'Miskin',
+                'c1_income' => 550000,
+                'c2_dependents' => 5,
+                'c3_house' => 2,
+                'c4_vulnerable' => 4,
+                'c5_urgency' => 5,
+                'recommended_grant' => 2450000,
+                'status' => 'Tersalurkan',
+                'disbursed_note' => 'Distribusi paket logistik selatan & modal tani tadah hujan Randudongkal.',
+            ],
+            [
+                'code' => 'MST-013',
+                'full_name' => 'Ibu Rasmini',
+                'district_slug' => 'bantarbolang',
+                'ashnaf_category' => 'Fakir',
+                'c1_income' => 450000,
+                'c2_dependents' => 3,
+                'c3_house' => 2,
+                'c4_vulnerable' => 4,
+                'c5_urgency' => 4,
+                'recommended_grant' => 2300000,
+                'status' => 'Tersalurkan',
+                'disbursed_note' => 'Santunan keluarga prasejahtera & dukungan kesehatan Bantarbolang.',
+            ],
+            [
+                'code' => 'MST-014',
+                'full_name' => 'Bapak Supardi',
+                'district_slug' => 'warungpring',
+                'ashnaf_category' => 'Fisabilillah',
+                'c1_income' => 920000,
+                'c2_dependents' => 3,
+                'c3_house' => 3,
+                'c4_vulnerable' => 2,
+                'c5_urgency' => 3,
+                'recommended_grant' => 2050000,
+                'status' => 'Tersalurkan',
+                'disbursed_note' => 'Insentif guru ngaji TPQ & paket sembako Kecamatan Warungpring.',
             ],
         ];
 
-        foreach ($mustahiks as $row) {
+        $initialBatch = DistributionBatch::updateOrCreate(
+            ['batch_code' => 'BCH-PML-2026-INIT'],
+            [
+                'title' => 'Batch Penyaluran Awal 2026 Lazismu Kabupaten Pemalang',
+                'total_amount' => 18050000,
+                'status' => 'completed',
+            ]
+        );
+
+        foreach ($mustahiks as $idx => $row) {
             $district = $districts[$row['district_slug']] ?? null;
             if (! $district) {
                 continue;
@@ -178,63 +283,160 @@ class DemoDataSeeder extends Seeder
                     'c3_house' => $row['c3_house'],
                     'c4_vulnerable' => $row['c4_vulnerable'],
                     'c5_urgency' => $row['c5_urgency'],
-                    'surveyed_at' => now(),
+                    'surveyed_at' => now()->subDays(5),
                 ]
             );
+
+            if ($row['status'] === 'Tersalurkan') {
+                Distribution::updateOrCreate(
+                    ['mustahik_id' => $mustahik->id],
+                    [
+                        'batch_id' => $initialBatch->id,
+                        'amount' => $row['recommended_grant'],
+                        'field_note' => $row['disbursed_note'],
+                        'status' => 'distributed',
+                        'distributed_at' => now()->subDays(max(1, 10 - $idx)),
+                    ]
+                );
+            }
         }
 
-        // Seed 2 initial BSZ transactions matching frontend
-        $pemalang = $districts['pemalang'] ?? null;
-        $taman = $districts['taman'] ?? null;
+        // Seed 8 real paid Zakat Transactions (Total Collected = Rp 20.500.000 -> live ACR = 88.0%)
+        $transactions = [
+            [
+                'order_id' => 'ZKT-PML-2026-00142',
+                'serial' => 'BSZ-PML-2026-00142',
+                'user_id' => $demoMuzakki->id,
+                'district_slug' => 'pemalang',
+                'muzakki_name' => 'H. Budi Santoso, S.T.',
+                'zakat_type' => 'profesi',
+                'amount' => 1450000,
+                'payment_method' => 'QRIS Lazismu Pemalang',
+                'distribution_status' => 'distributed',
+                'allocated_to' => 'Program Bedah Rumah & Sembako (Kec. Bodeh, Ashnaf Fakir)',
+                'days_ago' => 6,
+            ],
+            [
+                'order_id' => 'ZKT-PML-2026-00143',
+                'serial' => 'BSZ-PML-2026-00143',
+                'user_id' => null,
+                'district_slug' => 'taman',
+                'muzakki_name' => 'dr. Ratna Kusumawardhani',
+                'zakat_type' => 'maal',
+                'amount' => 3750000,
+                'payment_method' => 'BSI Virtual Account',
+                'distribution_status' => 'collected',
+                'allocated_to' => 'Menunggu batch penyaluran prioritas SPK SAW',
+                'days_ago' => 1,
+            ],
+            [
+                'order_id' => 'ZKT-PML-2026-00144',
+                'serial' => 'BSZ-PML-2026-00144',
+                'user_id' => $demoMuzakki->id,
+                'district_slug' => 'pemalang',
+                'muzakki_name' => 'H. Budi Santoso, S.T.',
+                'zakat_type' => 'fitrah',
+                'amount' => 250000,
+                'payment_method' => 'QRIS Lazismu Pemalang',
+                'distribution_status' => 'distributed',
+                'allocated_to' => 'Distribusi Beras Fitrah (Kec. Petarukan, Ashnaf Riqab)',
+                'days_ago' => 5,
+            ],
+            [
+                'order_id' => 'ZKT-PML-2026-00145',
+                'serial' => 'BSZ-PML-2026-00145',
+                'user_id' => null,
+                'district_slug' => 'comal',
+                'muzakki_name' => 'CV. Surya Textile Comal',
+                'zakat_type' => 'perdagangan',
+                'amount' => 4500000,
+                'payment_method' => 'Bank Jateng Syariah',
+                'distribution_status' => 'distributed',
+                'allocated_to' => 'Modal Usaha Mikro & Tani (Kec. Taman & Ampelgading)',
+                'days_ago' => 4,
+            ],
+            [
+                'order_id' => 'ZKT-PML-2026-00146',
+                'serial' => 'BSZ-PML-2026-00146',
+                'user_id' => null,
+                'district_slug' => 'randudongkal',
+                'muzakki_name' => 'H. Ahmad Subarkah',
+                'zakat_type' => 'pertanian',
+                'amount' => 2850000,
+                'payment_method' => 'BSI Virtual Account',
+                'distribution_status' => 'distributed',
+                'allocated_to' => 'Hub Logistik Selatan (Kec. Randudongkal, Ashnaf Miskin)',
+                'days_ago' => 4,
+            ],
+            [
+                'order_id' => 'ZKT-PML-2026-00147',
+                'serial' => 'BSZ-PML-2026-00147',
+                'user_id' => null,
+                'district_slug' => 'petarukan',
+                'muzakki_name' => 'Keluarga H. Mahmudin',
+                'zakat_type' => 'maal',
+                'amount' => 3200000,
+                'payment_method' => 'BSI Virtual Account',
+                'distribution_status' => 'distributed',
+                'allocated_to' => 'Santunan Prasejahtera (Kec. Bantarbolang, Ashnaf Fakir)',
+                'days_ago' => 3,
+            ],
+            [
+                'order_id' => 'ZKT-PML-2026-00148',
+                'serial' => 'BSZ-PML-2026-00148',
+                'user_id' => null,
+                'district_slug' => 'ulujami',
+                'muzakki_name' => 'Kelompok Nelayan Berkah Ulujami',
+                'zakat_type' => 'perdagangan',
+                'amount' => 2600000,
+                'payment_method' => 'QRIS Lazismu Pemalang',
+                'distribution_status' => 'distributed',
+                'allocated_to' => 'Beasiswa Santri & Guru TPQ (Kec. Pulosari & Warungpring)',
+                'days_ago' => 2,
+            ],
+            [
+                'order_id' => 'ZKT-PML-2026-00149',
+                'serial' => 'BSZ-PML-2026-00149',
+                'user_id' => null,
+                'district_slug' => 'belik',
+                'muzakki_name' => 'Koperasi Tani Lereng Slamet',
+                'zakat_type' => 'pertanian',
+                'amount' => 1900000,
+                'payment_method' => 'Bank Jateng Syariah',
+                'distribution_status' => 'collected',
+                'allocated_to' => 'Menunggu penyaluran prioritas Lereng Slamet',
+                'days_ago' => 1,
+            ],
+        ];
 
-        if ($pemalang) {
-            $tx1 = ZakatTransaction::updateOrCreate(
-                ['order_id' => 'ZKT-PML-2026-00142'],
+        foreach ($transactions as $t) {
+            $district = $districts[$t['district_slug']] ?? null;
+            if (! $district) {
+                continue;
+            }
+
+            $tx = ZakatTransaction::updateOrCreate(
+                ['order_id' => $t['order_id']],
                 [
-                    'district_id' => $pemalang->id,
-                    'muzakki_name' => 'H. Budi Santoso, S.T.',
-                    'zakat_type' => 'profesi',
-                    'amount' => 450000,
-                    'payment_method' => 'QRIS Lazismu Pemalang',
+                    'user_id' => $t['user_id'],
+                    'district_id' => $district->id,
+                    'muzakki_name' => $t['muzakki_name'],
+                    'zakat_type' => $t['zakat_type'],
+                    'amount' => $t['amount'],
+                    'payment_method' => $t['payment_method'],
                     'payment_status' => 'paid',
-                    'distribution_status' => 'distributed',
-                    'allocated_to' => 'Mbah Karsinah (Kec. Belik, Ashnaf Fakir)',
-                    'paid_at' => now()->subDays(2),
+                    'distribution_status' => $t['distribution_status'],
+                    'allocated_to' => $t['allocated_to'],
+                    'paid_at' => now()->subDays($t['days_ago']),
                 ]
             );
 
             BszCertificate::updateOrCreate(
-                ['serial_number' => 'BSZ-PML-2026-00142'],
+                ['serial_number' => $t['serial']],
                 [
-                    'zakat_transaction_id' => $tx1->id,
-                    'qr_hash' => hash('sha256', 'BSZ-PML-2026-00142'),
-                    'issued_at' => now()->subDays(2),
-                ]
-            );
-        }
-
-        if ($taman) {
-            $tx2 = ZakatTransaction::updateOrCreate(
-                ['order_id' => 'ZKT-PML-2026-00143'],
-                [
-                    'district_id' => $taman->id,
-                    'muzakki_name' => 'dr. Ratna Kusumawardhani',
-                    'zakat_type' => 'maal',
-                    'amount' => 3750000,
-                    'payment_method' => 'BSI Virtual Account',
-                    'payment_status' => 'paid',
-                    'distribution_status' => 'collected',
-                    'allocated_to' => 'Menunggu batch penyaluran Sub Selatan',
-                    'paid_at' => now()->subDay(),
-                ]
-            );
-
-            BszCertificate::updateOrCreate(
-                ['serial_number' => 'BSZ-PML-2026-00143'],
-                [
-                    'zakat_transaction_id' => $tx2->id,
-                    'qr_hash' => hash('sha256', 'BSZ-PML-2026-00143'),
-                    'issued_at' => now()->subDay(),
+                    'zakat_transaction_id' => $tx->id,
+                    'qr_hash' => hash('sha256', $t['serial']),
+                    'issued_at' => now()->subDays($t['days_ago']),
                 ]
             );
         }

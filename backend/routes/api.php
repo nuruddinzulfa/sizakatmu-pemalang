@@ -3,34 +3,48 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DistributionController;
 use App\Http\Controllers\Api\SpkSawController;
+use App\Http\Controllers\Api\StoryController;
 use App\Http\Controllers\Api\TransparencyController;
 use App\Http\Controllers\Api\ZakatController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
-    // Auth Portal Admin & Amil
+    // Auth Login (Admin Zakat, Amil Lapangan, & Muzakki)
     Route::post('/auth/login', [AuthController::class, 'login']);
 
-    // Pilar 01: Hulu (Publik — Kalkulator 5 Zakat, Checkout, BSZ & Verifikasi QR, PDF)
+    // Publik: Kalkulator 5 Zakat, Checkout, Verifikasi 1 BSZ by Serial, Unduh PDF
     Route::post('/zakat/calculate', [ZakatController::class, 'calculate']);
     Route::post('/zakat/checkout', [ZakatController::class, 'checkout']);
-    Route::get('/muzakki/transactions', [ZakatController::class, 'transactions']);
     Route::get('/bsz/verify/{serial}', [ZakatController::class, 'verifyBsz']);
     Route::get('/bsz/{serial}/pdf', [ZakatController::class, 'downloadBszPdf']);
 
-    // Pilar 02: Tengah (Publik read-only simulasi SAW)
-    Route::get('/spk/evaluate', [SpkSawController::class, 'evaluate']);
-
-    // Pilar 03 & 04: Publik Transparansi & Dokumentasi
-    Route::get('/distributions', [DistributionController::class, 'index']);
+    // Publik: Dokumentasi Penyaluran & Transparansi Agregat 14 Kecamatan (Tanpa rahasia Mustahik/Muzakki)
+    Route::get('/stories', [StoryController::class, 'index']);
     Route::get('/transparency/summary', [TransparencyController::class, 'summary']);
 
-    // Endpoint Mutasi Khusus Admin Zakat & Amil Lapangan (Terproteksi Bearer Token)
-    Route::middleware('auth.amil')->group(function () {
+    // Terautentikasi (Muzakki Perseorangan / Admin / Amil)
+    Route::middleware('auth.token')->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
+        Route::get('/muzakki/transactions', [ZakatController::class, 'transactions']);
+    });
+
+    // Khusus Admin Zakat & Amil Lapangan (Data Rahasia Mustahik, SPK SAW, CRUD & Dokumentasi)
+    Route::middleware('auth.amil')->group(function () {
+        Route::get('/spk/evaluate', [SpkSawController::class, 'evaluate']);
         Route::put('/spk/criteria', [SpkSawController::class, 'updateCriteria']);
+
         Route::post('/mustahiks', [SpkSawController::class, 'storeMustahik']);
+        Route::put('/mustahiks/{code}', [SpkSawController::class, 'updateMustahik']);
+        Route::delete('/mustahiks/{code}', [SpkSawController::class, 'destroyMustahik']);
+
+        Route::get('/distributions', [DistributionController::class, 'index']);
         Route::post('/distributions/confirm', [DistributionController::class, 'confirm']);
+        Route::delete('/distributions/{distribution}', [DistributionController::class, 'destroy']);
+
+        Route::post('/stories', [StoryController::class, 'store']);
+        Route::post('/stories/{story}', [StoryController::class, 'update']);
+        Route::put('/stories/{story}', [StoryController::class, 'update']);
+        Route::delete('/stories/{story}', [StoryController::class, 'destroy']);
     });
 });

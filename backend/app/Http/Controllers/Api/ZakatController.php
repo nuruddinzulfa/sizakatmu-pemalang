@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\BszCertificate;
 use App\Models\District;
+use App\Models\User;
 use App\Models\ZakatTransaction;
 use App\Services\BszCertificateService;
 use App\Services\ZakatCalculatorService;
@@ -63,7 +64,14 @@ class ZakatController extends Controller
         $district = District::where('slug', $validated['district_slug'])->firstOrFail();
         $isPaid = (bool) ($validated['simulate_paid'] ?? true);
 
+        // Attach logged-in user automatically if Bearer token is present
+        $userId = null;
+        if ($bearer = $request->bearerToken()) {
+            $userId = User::where('api_token', hash('sha256', $bearer))->value('id');
+        }
+
         $transaction = ZakatTransaction::create([
+            'user_id' => $userId,
             'district_id' => $district->id,
             'order_id' => 'ZKT-PML-' . now()->format('Ymd') . '-' . strtoupper(Str::random(5)),
             'muzakki_name' => $validated['muzakki_name'],
@@ -75,10 +83,6 @@ class ZakatController extends Controller
             'allocated_to' => 'Dana terhimpun siap dialokasikan sesuai SPK SAW',
             'paid_at' => $isPaid ? now() : null,
         ]);
-
-        if ($isPaid) {
-            $district->increment('base_muzakki_count');
-        }
 
         $certificate = $isPaid
             ? $this->bszService->issueForTransaction($transaction)
@@ -98,11 +102,21 @@ class ZakatController extends Controller
         ], 201);
     }
 
-    public function transactions(): JsonResponse
+    /**
+     * Private Muzakki Portal endpoint: returns only the logged-in muzakki's own transactions
+     * (or all transactions if logged in as admin/amil).
+     */
+    public function transactions(Request $request): JsonResponse
     {
-        $records = BszCertificate::with('transaction.district')
-            ->latest('issued_at')
-            ->get()
+        $user = $request->user();
+
+        $query = BszCertificate::with('transaction.district')->latest('issued_at');
+
+        if ($user && $user->role === 'muzakki') {
+            $query->whereHas('transaction', fn ($q) => $q->where('user_id', $user->id));
+        }
+
+        $records = $query->get()
             ->map(fn (BszCertificate $cert) => $this->bszService->formatRecord($cert))
             ->values();
 

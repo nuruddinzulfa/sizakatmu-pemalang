@@ -16,6 +16,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'email' => 'required|email',
             'password' => 'required|string',
+            'scope' => 'nullable|in:admin_amil,muzakki',
         ]);
 
         $user = User::where('email', $validated['email'])->first();
@@ -27,10 +28,11 @@ class AuthController extends Controller
             ], 401);
         }
 
-        if (! in_array($user->role, ['admin', 'amil'], true)) {
+        $scope = $validated['scope'] ?? null;
+        if ($scope === 'admin_amil' && ! in_array($user->role, ['admin', 'amil'], true)) {
             return response()->json([
                 'status' => 'forbidden',
-                'message' => 'Akun ini tidak memiliki akses Portal Admin/Amil.',
+                'message' => 'Akun ini bukan akun petugas Admin Zakat atau Amil Lapangan.',
             ], 403);
         }
 
@@ -78,7 +80,7 @@ class AuthController extends Controller
 
         return response()->json([
             'status' => 'ok',
-            'message' => 'Berhasil keluar dari Portal Admin/Amil.',
+            'message' => 'Berhasil keluar.',
         ]);
     }
 }

@@ -1,50 +1,21 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { SubtleShaderCanvas } from './components/SubtleShaderCanvas';
-import { AdminAmilPortal } from './components/AdminAmilPortal';
-import { type AuthUser, backendApi, getStoredAuthToken } from './lib/api';
+import { PemalangDistrictsPage } from './pages/PemalangDistrictsPage';
+import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import {
+  type ApiDistrictItem,
+  type ApiPublicDistribution,
+  type ApiStoryItem,
+  type ApiSubRegionSummary,
+  type AuthUser,
+  backendApi,
+  getAdminToken,
+  getMuzakkiToken,
+  setMuzakkiToken,
+} from './lib/api';
 
-interface DistrictItem {
-  id: string;
-  name: string;
-  subRegion: 'Timur' | 'Tengah' | 'Selatan';
-  mustahikCount: number;
-  disbursedAmount: number;
-  muzakkiCount: number;
-  allocationShare: number;
-  priorityStar: boolean;
-  leadProgram: string;
-  ashnafBreakdown: string;
-}
-
-interface MustahikItem {
-  id: string;
-  name: string;
-  districtId: string;
-  districtName: string;
-  ashnaf: string;
-  c1_income: number;
-  c2_dependents: number;
-  c3_house: number;
-  c4_vulnerable: number;
-  c5_urgency: number;
-  recommendedGrant: number;
-  status: 'Siap Salur' | 'Tersalurkan';
-  disbursedNote: string;
-}
-
-interface DistributionMoment {
-  code: string;
-  ashnaf: string;
-  region: string;
-  amount: string;
-  title: string;
-  description: string;
-  image: string;
-  fallbackBg: string;
-  targetSubRegion: 'Timur' | 'Tengah' | 'Selatan';
-  beneficiariesCount: string;
-  fieldNote: string;
-}
+type DistrictItem = ApiDistrictItem;
+type DistributionMoment = ApiStoryItem;
 
 interface BszRecord {
   serial: string;
@@ -226,129 +197,6 @@ const INITIAL_DISTRICTS: DistrictItem[] = [
     priorityStar: false,
     leadProgram: 'Bantuan Alat Usaha Mikro & Paket Sembako Lansia',
     ashnafBreakdown: 'Fakir 36 · Miskin 54 · Gharimin 8 · Fisabilillah 10',
-  },
-];
-
-const INITIAL_MUSTAHIK: MustahikItem[] = [
-  {
-    id: 'MST-001',
-    name: 'Mbah Karsinah (74 th)',
-    districtId: 'belik',
-    districtName: 'Belik',
-    ashnaf: 'Fakir',
-    c1_income: 350000,
-    c2_dependents: 3,
-    c3_house: 1,
-    c4_vulnerable: 5,
-    c5_urgency: 5,
-    recommendedGrant: 1500000,
-    status: 'Siap Salur',
-    disbursedNote: '',
-  },
-  {
-    id: 'MST-002',
-    name: 'Bapak Slamet Riyadi',
-    districtId: 'ulujami',
-    districtName: 'Ulujami',
-    ashnaf: 'Miskin',
-    c1_income: 650000,
-    c2_dependents: 5,
-    c3_house: 2,
-    c4_vulnerable: 4,
-    c5_urgency: 5,
-    recommendedGrant: 1350000,
-    status: 'Siap Salur',
-    disbursedNote: '',
-  },
-  {
-    id: 'MST-003',
-    name: 'Ibu Siti Aminah',
-    districtId: 'watukumpul',
-    districtName: 'Watukumpul',
-    ashnaf: 'Fakir',
-    c1_income: 420000,
-    c2_dependents: 4,
-    c3_house: 2,
-    c4_vulnerable: 4,
-    c5_urgency: 4,
-    recommendedGrant: 1400000,
-    status: 'Siap Salur',
-    disbursedNote: '',
-  },
-  {
-    id: 'MST-004',
-    name: 'Sdr. Hendra Wijaya',
-    districtId: 'pemalang',
-    districtName: 'Pemalang',
-    ashnaf: 'Muallaf',
-    c1_income: 850000,
-    c2_dependents: 3,
-    c3_house: 3,
-    c4_vulnerable: 3,
-    c5_urgency: 4,
-    recommendedGrant: 1200000,
-    status: 'Siap Salur',
-    disbursedNote: '',
-  },
-  {
-    id: 'MST-005',
-    name: 'Ibu Rumiyati',
-    districtId: 'comal',
-    districtName: 'Comal',
-    ashnaf: 'Gharimin',
-    c1_income: 950000,
-    c2_dependents: 4,
-    c3_house: 3,
-    c4_vulnerable: 3,
-    c5_urgency: 4,
-    recommendedGrant: 1250000,
-    status: 'Siap Salur',
-    disbursedNote: '',
-  },
-  {
-    id: 'MST-006',
-    name: 'Ustadz Ahmad Fauzi',
-    districtId: 'moga',
-    districtName: 'Moga',
-    ashnaf: 'Fisabilillah',
-    c1_income: 1100000,
-    c2_dependents: 4,
-    c3_house: 3,
-    c4_vulnerable: 2,
-    c5_urgency: 3,
-    recommendedGrant: 1000000,
-    status: 'Siap Salur',
-    disbursedNote: '',
-  },
-  {
-    id: 'MST-007',
-    name: 'Ananda Fajar Pratama',
-    districtId: 'pulosari',
-    districtName: 'Pulosari',
-    ashnaf: 'Ibnu Sabil',
-    c1_income: 750000,
-    c2_dependents: 2,
-    c3_house: 3,
-    c4_vulnerable: 3,
-    c5_urgency: 4,
-    recommendedGrant: 950000,
-    status: 'Tersalurkan',
-    disbursedNote: 'Bantuan biaya pendidikan & transportasi santri pelosok.',
-  },
-  {
-    id: 'MST-008',
-    name: 'Sdr. Darto (Advokasi Pekerja)',
-    districtId: 'petarukan',
-    districtName: 'Petarukan',
-    ashnaf: 'Riqab',
-    c1_income: 700000,
-    c2_dependents: 3,
-    c3_house: 2,
-    c4_vulnerable: 3,
-    c5_urgency: 3,
-    recommendedGrant: 1100000,
-    status: 'Tersalurkan',
-    disbursedNote: 'Pembebasan tanggungan kerja & modal usaha mandiri.',
   },
 ];
 
@@ -788,9 +636,8 @@ const SectionHeader: React.FC<{
   return (
     <div
       ref={headerRef}
-      className={`mb-10 pb-8 border-b border-[#E4E4E7] grid grid-cols-1 lg:grid-cols-12 gap-6 items-end curtain-reveal ${
-        isRevealed ? 'is-revealed' : ''
-      }`}
+      className={`mb-10 pb-8 border-b border-[#E4E4E7] grid grid-cols-1 lg:grid-cols-12 gap-6 items-end curtain-reveal ${isRevealed ? 'is-revealed' : ''
+        }`}
     >
       <div className="lg:col-span-7 space-y-3">
         <div className="text-[13px] font-bold tracking-[0.08em] uppercase text-[#EA580C]">
@@ -817,12 +664,27 @@ const SectionHeader: React.FC<{
 
 export default function App() {
   const reducedMotion = usePrefersReducedMotion();
+  const [pathname, setPathname] = useState<string>(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
   const [heroRevealed, setHeroRevealed] = useState(false);
   const [islandExpanded, setIslandExpanded] = useState(false);
-  const districtTrackRef = useRef<HTMLDivElement | null>(null);
   const heroImgRef = useRef<HTMLImageElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
-  const [trackScrollPct, setTrackScrollPct] = useState(0);
+
+  const navigate = useCallback((path: string) => {
+    if (typeof window !== 'undefined' && window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+      setPathname(path);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => setPathname(window.location.pathname);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   useEffect(() => {
     const id = window.requestAnimationFrame(() => setHeroRevealed(true));
@@ -911,10 +773,20 @@ export default function App() {
   // Navigation & Modal State
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeOverlayView, setActiveOverlayView] = useState<'verify' | 'portal' | null>(null);
-  const [adminPortalOpen, setAdminPortalOpen] = useState(false);
-  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [adminUser, setAdminUser] = useState<AuthUser | null>(null);
+  const [muzakkiUser, setMuzakkiUser] = useState<AuthUser | null>(null);
+  const [muzakkiEmail, setMuzakkiEmail] = useState('');
+  const [muzakkiPassword, setMuzakkiPassword] = useState('');
+  const [muzakkiLoginError, setMuzakkiLoginError] = useState('');
+  const [isLoggingInMuzakki, setIsLoggingInMuzakki] = useState(false);
+
   const [verifySerialInput, setVerifySerialInput] = useState('BSZ-PML-2026-00142');
-  const [bszRecords, setBszRecords] = useState<BszRecord[]>(INITIAL_BSZ_RECORDS);
+  const [verifiedApiRecord, setVerifiedApiRecord] = useState<BszRecord | null>(null);
+  const [isVerifyingBsz, setIsVerifyingBsz] = useState(false);
+
+  // Private Muzakki history: ONLY contains transactions made in this session or owned by the logged-in Muzakki
+  const [sessionBszRecords, setSessionBszRecords] = useState<BszRecord[]>([]);
+  const [accountBszRecords, setAccountBszRecords] = useState<BszRecord[]>([]);
   const [latestIssuedBsz, setLatestIssuedBsz] = useState<BszRecord | null>(null);
 
   useEffect(() => {
@@ -922,7 +794,6 @@ export default function App() {
       if (e.key === 'Escape') {
         setActiveOverlayView(null);
         setSelectedMomentModal(null);
-        setAdminPortalOpen(false);
         setMobileMenuOpen(false);
       }
     };
@@ -932,47 +803,161 @@ export default function App() {
 
   const handleCopySerial = (serial: string) => {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(serial).catch(() => {});
+      navigator.clipboard.writeText(serial).catch(() => { });
     }
     triggerToast(`Nomor seri ${serial} disalin ke papan klip.`);
   };
 
-  // Dynamic Data State (Hydrated from Laravel 12 API when php artisan serve is active)
+  // Live Public Data State (100% synced from Laravel 12 CRUD database)
   const [districts, setDistricts] = useState<DistrictItem[]>(INITIAL_DISTRICTS);
-  const [mustahikList, setMustahikList] = useState<MustahikItem[]>(INITIAL_MUSTAHIK);
-  const [baseCollectedFund, setBaseCollectedFund] = useState(592400000);
+  const [subRegions, setSubRegions] = useState<ApiSubRegionSummary[]>([
+    { name: 'Timur', districtCount: 4, disbursedAmount: 142000000, collectedAmount: 0, mustahikCount: 567, distributedCount: 0 },
+    { name: 'Tengah', districtCount: 3, disbursedAmount: 143600000, collectedAmount: 0, mustahikCount: 565, distributedCount: 0 },
+    { name: 'Selatan', districtCount: 7, disbursedAmount: 262700000, collectedAmount: 0, mustahikCount: 1042, distributedCount: 0 },
+  ]);
+  const [recentDistributions, setRecentDistributions] = useState<ApiPublicDistribution[]>([]);
+  const [serverAcr, setServerAcr] = useState<{
+    totalCollected: number;
+    totalDisbursed: number;
+    totalMustahik: number;
+    totalDistributedMustahik: number;
+    totalMuzakki: number;
+    ratio: number;
+    category: string;
+  } | null>(null);
+  const [stories, setStories] = useState<DistributionMoment[]>(DISTRIBUTION_MOMENTS);
+  const [isRefreshingPublic, setIsRefreshingPublic] = useState(false);
+
+  const syncPublicData = useCallback(async () => {
+    setIsRefreshingPublic(true);
+    const [transparencyRes, storiesRes] = await Promise.all([
+      backendApi.getTransparency(),
+      backendApi.getStories(),
+    ]);
+    if (transparencyRes?.data) {
+      if (transparencyRes.data.districts?.length) {
+        setDistricts(transparencyRes.data.districts);
+      }
+      if (transparencyRes.data.subRegions?.length) {
+        setSubRegions(transparencyRes.data.subRegions);
+      }
+      if (transparencyRes.data.recentDistributions) {
+        setRecentDistributions(transparencyRes.data.recentDistributions);
+      }
+      if (transparencyRes.data.acr) {
+        setServerAcr({
+          totalCollected: transparencyRes.data.acr.totalCollected,
+          totalDisbursed: transparencyRes.data.acr.totalDisbursed,
+          totalMustahik: transparencyRes.data.acr.totalMustahik,
+          totalDistributedMustahik:
+            transparencyRes.data.acr.totalDistributedMustahik ??
+            transparencyRes.data.acr.totalMustahik,
+          totalMuzakki: transparencyRes.data.acr.totalMuzakki,
+          ratio: transparencyRes.data.acr.ratio,
+          category: transparencyRes.data.acr.category,
+        });
+      }
+    }
+    if (storiesRes?.data?.length) {
+      setStories(storiesRes.data);
+    }
+    setIsRefreshingPublic(false);
+  }, []);
 
   useEffect(() => {
     let active = true;
-    const syncFromBackend = async () => {
-      const [transparencyRes, spkRes, txRes] = await Promise.all([
-        backendApi.getTransparency(),
-        backendApi.getSpkEvaluate(),
-        backendApi.getTransactions(),
-      ]);
+    const bootstrap = async () => {
+      await syncPublicData();
       if (!active) return;
-      if (transparencyRes?.data?.districts?.length) {
-        setDistricts(transparencyRes.data.districts);
-        setBaseCollectedFund(transparencyRes.data.acr.totalCollected);
+      if (getAdminToken()) {
+        const me = await backendApi.meAdmin();
+        if (active && me?.data && (me.data.role === 'admin' || me.data.role === 'amil')) {
+          setAdminUser(me.data);
+        }
       }
-      if (spkRes?.data?.ranked?.length) {
-        setMustahikList(spkRes.data.ranked);
-      }
-      if (txRes?.data?.length) {
-        setBszRecords(txRes.data);
-      }
-      if (getStoredAuthToken()) {
-        const meRes = await backendApi.me();
-        if (active && meRes?.data) {
-          setAuthUser(meRes.data);
+      if (getMuzakkiToken()) {
+        const [meMuz, myTx] = await Promise.all([
+          backendApi.meMuzakki(),
+          backendApi.getMyTransactions(),
+        ]);
+        if (active && meMuz?.data) {
+          setMuzakkiUser(meMuz.data);
+        }
+        if (active && myTx?.data) {
+          setAccountBszRecords(myTx.data);
         }
       }
     };
-    syncFromBackend();
+    bootstrap();
     return () => {
       active = false;
     };
-  }, []);
+  }, [syncPublicData]);
+
+  // Live single-serial BSZ QR verification lookup
+  useEffect(() => {
+    if (activeOverlayView !== 'verify') return;
+    const clean = verifySerialInput.trim();
+    if (!clean) {
+      setVerifiedApiRecord(null);
+      return;
+    }
+    let cancelled = false;
+    setIsVerifyingBsz(true);
+    const timer = window.setTimeout(async () => {
+      const res = await backendApi.verifyBsz(clean);
+      if (cancelled) return;
+      if (res?.valid && res.data) {
+        setVerifiedApiRecord(res.data);
+      } else {
+        const localMatch =
+          [...sessionBszRecords, ...accountBszRecords, ...INITIAL_BSZ_RECORDS].find(
+            (r) => r.serial.toUpperCase() === clean.toUpperCase()
+          ) || null;
+        setVerifiedApiRecord(localMatch);
+      }
+      setIsVerifyingBsz(false);
+    }, 220);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [activeOverlayView, verifySerialInput, sessionBszRecords, accountBszRecords]);
+
+  const handleMuzakkiLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMuzakkiLoginError('');
+    setIsLoggingInMuzakki(true);
+    const res = await backendApi.loginMuzakki(muzakkiEmail.trim(), muzakkiPassword);
+    if (res?.data?.token && res.data.user) {
+      setMuzakkiToken(res.data.token);
+      setMuzakkiUser(res.data.user);
+      const txRes = await backendApi.getMyTransactions();
+      if (txRes?.data) setAccountBszRecords(txRes.data);
+      setIsLoggingInMuzakki(false);
+      triggerToast(`Selamat datang di Portal Muzakki, ${res.data.user.name}.`);
+      return;
+    }
+    setIsLoggingInMuzakki(false);
+    setMuzakkiLoginError('Email atau kata sandi Muzakki tidak cocok.');
+  };
+
+  const handleMuzakkiLogout = async () => {
+    await backendApi.logoutMuzakki();
+    setMuzakkiToken(null);
+    setMuzakkiUser(null);
+    setAccountBszRecords([]);
+    triggerToast('Berhasil keluar dari akun Muzakki.');
+  };
+
+  const personalBszRecords = useMemo(() => {
+    const map = new Map<string, BszRecord>();
+    [...sessionBszRecords, ...accountBszRecords].forEach((r) => {
+      if (!map.has(r.serial)) map.set(r.serial, r);
+    });
+    return Array.from(map.values());
+  }, [sessionBszRecords, accountBszRecords]);
 
   // Pillar 01: 5 Zakat Calculators
   const [zakatType, setZakatType] = useState<
@@ -1142,10 +1127,10 @@ export default function App() {
 
     if (apiRes?.data?.bsz) {
       const issued = apiRes.data.bsz;
-      setBszRecords((prev) => [issued, ...prev]);
+      setSessionBszRecords((prev) => [issued, ...prev]);
       setLatestIssuedBsz(issued);
       setVerifySerialInput(issued.serial);
-      setBaseCollectedFund((prev) => prev + zakatCalculation.amount);
+      await syncPublicData();
       setIsProcessingPayment(false);
       triggerToast(`BSZ ${issued.serial} tersimpan di server & siap diunduh PDF.`);
       return;
@@ -1161,15 +1146,14 @@ export default function App() {
       zakatType: zakatCalculation.title,
       amount: zakatCalculation.amount,
       paymentMethod: paymentChannel,
-      date: '14 Des 2026 · Baru saja',
+      date: '17 Des 2026 · Baru saja',
       status: 'Terkumpul',
       allocatedTo: `Siap disalurkan melalui pos Lazismu ${muzakkiDistrict}`,
     };
 
-    setBszRecords((prev) => [newRecord, ...prev]);
+    setSessionBszRecords((prev) => [newRecord, ...prev]);
     setLatestIssuedBsz(newRecord);
     setVerifySerialInput(newSerial);
-    setBaseCollectedFund((prev) => prev + zakatCalculation.amount);
     setIsProcessingPayment(false);
     triggerToast(`BSZ ${newSerial} berhasil diterbitkan (mode simulasi lokal).`);
   };
@@ -1196,235 +1180,47 @@ export default function App() {
     }
   };
 
-  // Pillar 02: SPK SAW
-  const [weights, setWeights] = useState({
-    c1: 30,
-    c2: 20,
-    c3: 20,
-    c4: 15,
-    c5: 15,
-  });
-  const [sawViewTab, setSawViewTab] = useState<'ranking' | 'matrix_x' | 'matrix_r'>('ranking');
-  const [inspectedMustahikId, setInspectedMustahikId] = useState('MST-001');
-
-  const applyWeightPreset = (preset: 'standard' | 'vulnerable' | 'economy') => {
-    if (preset === 'standard') {
-      setWeights({ c1: 30, c2: 20, c3: 20, c4: 15, c5: 15 });
-      triggerToast('Bobot SPK SAW diatur ke komposisi Standar Lazismu.');
-    } else if (preset === 'vulnerable') {
-      setWeights({ c1: 20, c2: 20, c3: 15, c4: 30, c5: 15 });
-      triggerToast('Bobot SPK SAW memprioritaskan Lansia & Kelompok Rentan.');
-    } else if (preset === 'economy') {
-      setWeights({ c1: 40, c2: 25, c3: 15, c4: 10, c5: 10 });
-      triggerToast('Bobot SPK SAW memprioritaskan Kerentanan Ekonomi.');
-    }
-  };
-
-  const sawResults = useMemo(() => {
-    const totalWeight =
-      weights.c1 + weights.c2 + weights.c3 + weights.c4 + weights.c5 || 1;
-    const normW = {
-      c1: weights.c1 / totalWeight,
-      c2: weights.c2 / totalWeight,
-      c3: weights.c3 / totalWeight,
-      c4: weights.c4 / totalWeight,
-      c5: weights.c5 / totalWeight,
-    };
-
-    const minC1 = Math.min(...mustahikList.map((m) => m.c1_income));
-    const maxC2 = Math.max(...mustahikList.map((m) => m.c2_dependents));
-    const minC3 = Math.min(...mustahikList.map((m) => m.c3_house));
-    const maxC4 = Math.max(...mustahikList.map((m) => m.c4_vulnerable));
-    const maxC5 = Math.max(...mustahikList.map((m) => m.c5_urgency));
-
-    const evaluated = mustahikList.map((m) => {
-      const r1 = minC1 / m.c1_income;
-      const r2 = m.c2_dependents / maxC2;
-      const r3 = minC3 / m.c3_house;
-      const r4 = m.c4_vulnerable / maxC4;
-      const r5 = m.c5_urgency / maxC5;
-
-      const preferenceV =
-        normW.c1 * r1 +
-        normW.c2 * r2 +
-        normW.c3 * r3 +
-        normW.c4 * r4 +
-        normW.c5 * r5;
-
-      return {
-        ...m,
-        r: { r1, r2, r3, r4, r5 },
-        preferenceV,
-      };
-    });
-
-    const sorted = [...evaluated].sort((a, b) => b.preferenceV - a.preferenceV);
-    return {
-      totalWeight,
-      normW,
-      ranked: sorted,
-    };
-  }, [mustahikList, weights]);
-
-  const inspectedMustahik = useMemo(
-    () =>
-      sawResults.ranked.find((m) => m.id === inspectedMustahikId) ||
-      sawResults.ranked[0],
-    [sawResults.ranked, inspectedMustahikId]
-  );
-
-  // Pillar 03: Simulasi Amil Lapangan + Featured Story Selector (Asymmetric Layout)
+  // Pillar 03: Live Distribution Stories selector
   const [featuredStoryIdx, setFeaturedStoryIdx] = useState(0);
-  const pendingMustahik = useMemo(
-    () => sawResults.ranked.filter((m) => m.status === 'Siap Salur'),
-    [sawResults]
-  );
-
-  const [selectedMustahikId, setSelectedMustahikId] = useState('MST-001');
-  const [amilNoteInput, setAmilNoteInput] = useState(
-    'Santunan tunai & paket sembako diserahkan langsung di kediaman mustahik oleh Amil Lazismu Pemalang.'
-  );
-  const [disburseFeedback, setDisburseFeedback] = useState('');
 
   useEffect(() => {
-    if (
-      pendingMustahik.length > 0 &&
-      !pendingMustahik.some((m) => m.id === selectedMustahikId)
-    ) {
-      setSelectedMustahikId(pendingMustahik[0].id);
+    if (featuredStoryIdx >= stories.length && stories.length > 0) {
+      setFeaturedStoryIdx(0);
     }
-  }, [pendingMustahik, selectedMustahikId]);
-
-  const handleConfirmAmilDisbursement = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const target = mustahikList.find((m) => m.id === selectedMustahikId);
-    if (!target || target.status === 'Tersalurkan') return;
-
-    const noteText = amilNoteInput.trim() || 'Tersalurkan oleh Amil.';
-    await backendApi.confirmDistribution({
-      mustahik_code: target.id,
-      field_note: noteText,
-    });
-
-    setMustahikList((prev) =>
-      prev.map((m) =>
-        m.id === target.id
-          ? {
-              ...m,
-              status: 'Tersalurkan',
-              disbursedNote: noteText,
-            }
-          : m
-      )
-    );
-
-    setDistricts((prev) =>
-      prev.map((d) =>
-        d.id === target.districtId
-          ? {
-              ...d,
-              mustahikCount: d.mustahikCount + 1,
-              disbursedAmount: d.disbursedAmount + target.recommendedGrant,
-              allocationShare: Math.min(99, d.allocationShare + 2),
-            }
-          : d
-      )
-    );
-
-    setBszRecords((prev) => {
-      const idx = prev.findIndex((r) => r.status === 'Terkumpul');
-      if (idx === -1) return prev;
-      const updated = [...prev];
-      updated[idx] = {
-        ...updated[idx],
-        status: 'Tersalurkan',
-        allocatedTo: `${target.name} (Kec. ${target.districtName}, Ashnaf ${target.ashnaf})`,
-      };
-      return updated;
-    });
-
-    setDisburseFeedback(
-      `Penyaluran untuk ${target.name} (${target.districtName}) sebesar ${formatRupiah(
-        target.recommendedGrant
-      )} berhasil dikonfirmasi dan memperbarui indeks ACR.`
-    );
-    triggerToast(`Amanah tersalurkan ke ${target.name} (${target.districtName}).`);
-  };
-
-  // Pillar 04: District Distribution Board (14 Kecamatan) & ACR
-  const [subRegionFilter, setSubRegionFilter] = useState<'Semua' | 'Timur' | 'Tengah' | 'Selatan'>('Semua');
-  const [selectedDistrictId, setSelectedDistrictId] = useState('belik');
-
-  const filteredDistricts = useMemo(() => {
-    if (subRegionFilter === 'Semua') return districts;
-    return districts.filter((d) => d.subRegion === subRegionFilter);
-  }, [districts, subRegionFilter]);
-
-  useEffect(() => {
-    if (
-      filteredDistricts.length > 0 &&
-      !filteredDistricts.some((d) => d.id === selectedDistrictId)
-    ) {
-      setSelectedDistrictId(filteredDistricts[0].id);
-    }
-  }, [filteredDistricts, selectedDistrictId]);
-
-  const activeDistrict = useMemo(
-    () =>
-      districts.find((d) => d.id === selectedDistrictId) ||
-      filteredDistricts[0] ||
-      districts[0],
-    [districts, selectedDistrictId, filteredDistricts]
-  );
+  }, [stories.length, featuredStoryIdx]);
 
   const acrMetrics = useMemo(() => {
-    const totalDisbursed = districts.reduce(
-      (sum, d) => sum + d.disbursedAmount,
-      0
-    );
-    const totalMustahik = districts.reduce(
-      (sum, d) => sum + d.mustahikCount,
-      0
-    );
+    if (serverAcr) return serverAcr;
+    const totalDisbursed = districts.reduce((sum, d) => sum + d.disbursedAmount, 0);
+    const totalMustahik = districts.reduce((sum, d) => sum + d.mustahikCount, 0);
     const totalMuzakki = districts.reduce((sum, d) => sum + d.muzakkiCount, 0);
-    const ratio = Math.min(
-      100,
-      Math.round((totalDisbursed / baseCollectedFund) * 1000) / 10
-    );
+    const fallbackCollected = Math.max(totalDisbursed, 20500000);
+    const ratio = Math.min(100, Math.round((totalDisbursed / fallbackCollected) * 1000) / 10);
     let category = 'Highly Effective (ZCP Standard)';
     if (ratio < 70) category = 'Below Optimal';
     else if (ratio < 85) category = 'Effective';
 
     return {
-      totalCollected: baseCollectedFund,
+      totalCollected: fallbackCollected,
       totalDisbursed,
       totalMustahik,
+      totalDistributedMustahik: totalMustahik,
       totalMuzakki,
       ratio,
       category,
     };
-  }, [districts, baseCollectedFund]);
-
-  const verifiedBszResult = useMemo(() => {
-    const clean = verifySerialInput.trim().toUpperCase();
-    return bszRecords.find((r) => r.serial.toUpperCase() === clean) || null;
-  }, [bszRecords, verifySerialInput]);
-
-  const [districtBoardRef, districtBoardInView] = useInViewOnce(
-    0.1,
-    '0px 0px -30px 0px'
-  );
+  }, [serverAcr, districts]);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const featuredMoment = DISTRIBUTION_MOMENTS[featuredStoryIdx];
+  const featuredMoment = stories[featuredStoryIdx] || stories[0] || DISTRIBUTION_MOMENTS[0];
   const activeChapterMeta =
     [
       { id: 'penghimpunan', num: '01', label: 'Penghimpunan' },
-      { id: 'prioritas-saw', num: '02', label: 'Prioritas SAW' },
-      { id: 'penyaluran', num: '03', label: 'Penyaluran' },
+      { id: 'prioritas-saw', num: '02', label: 'Alur SPK SAW' },
+      { id: 'penyaluran', num: '03', label: 'Dokumentasi' },
       { id: 'pemalang', num: '04', label: 'Pemalang' },
     ].find((c) => c.id === activeSectionId) || {
       id: 'penghimpunan',
@@ -1432,22 +1228,61 @@ export default function App() {
       label: 'Penghimpunan',
     };
 
-  const handleTrackScroll = () => {
-    const el = districtTrackRef.current;
-    if (!el) return;
-    const maxScroll = el.scrollWidth - el.clientWidth;
-    if (maxScroll <= 0) {
-      setTrackScrollPct(0);
-      return;
-    }
-    setTrackScrollPct(Math.round((el.scrollLeft / maxScroll) * 100));
-  };
+  // Dedicated Page Route: /pemalang (Rincian Pembagian Zakat 14 Kecamatan Pemalang)
+  if (pathname.startsWith('/pemalang')) {
+    return (
+      <>
+        <PemalangDistrictsPage
+          districts={districts}
+          subRegions={subRegions}
+          recentDistributions={recentDistributions}
+          acrMetrics={acrMetrics}
+          isRefreshing={isRefreshingPublic}
+          onRefresh={syncPublicData}
+          onNavigate={navigate}
+          formatRupiah={formatRupiah}
+          formatNumber={formatNumber}
+        />
+        {toastMessage && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-[10px] bg-[#18120E] text-white text-[13px] font-medium shadow-xl border border-white/15"
+          >
+            {toastMessage}
+          </div>
+        )}
+      </>
+    );
+  }
 
-  const nudgeDistrictTrack = (dir: -1 | 1) => {
-    const el = districtTrackRef.current;
-    if (!el) return;
-    el.scrollBy({ left: dir * 320, behavior: reducedMotion ? 'auto' : 'smooth' });
-  };
+  // Dedicated Page Route: /admin (Halaman Khusus Admin Zakat, Data Mustahik, SPK SAW & Dokumentasi)
+  if (pathname.startsWith('/admin')) {
+    return (
+      <>
+        <AdminDashboardPage
+          authUser={adminUser}
+          onAuthChange={setAdminUser}
+          districts={districts}
+          stories={stories}
+          onRefreshPublicData={syncPublicData}
+          onNavigate={navigate}
+          onToast={triggerToast}
+          formatRupiah={formatRupiah}
+          formatNumber={formatNumber}
+        />
+        {toastMessage && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-[10px] bg-[#18120E] text-white text-[13px] font-medium shadow-xl border border-white/15"
+          >
+            {toastMessage}
+          </div>
+        )}
+      </>
+    );
+  }
 
   return (
     <div
@@ -1459,16 +1294,14 @@ export default function App() {
         aria-label="Dynamic Island Navigasi & Progres Halaman"
         onMouseEnter={() => setIslandExpanded(true)}
         onMouseLeave={() => setIslandExpanded(false)}
-        className={`fixed top-3.5 left-1/2 -translate-x-1/2 z-40 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          showStickyRail
-            ? 'translate-y-0 opacity-100 pointer-events-auto'
-            : '-translate-y-8 opacity-0 pointer-events-none'
-        }`}
+        className={`fixed top-3.5 left-1/2 -translate-x-1/2 z-40 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${showStickyRail
+          ? 'translate-y-0 opacity-100 pointer-events-auto'
+          : '-translate-y-8 opacity-0 pointer-events-none'
+          }`}
       >
         <div
-          className={`relative overflow-hidden rounded-full border border-[#E4E4E7] shadow-lg transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            islandExpanded ? 'px-4 py-2 max-w-[94vw]' : 'px-3.5 py-1.5 max-w-[92vw]'
-          }`}
+          className={`relative overflow-hidden rounded-full border border-[#E4E4E7] shadow-lg transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${islandExpanded ? 'px-4 py-2 max-w-[94vw]' : 'px-3.5 py-1.5 max-w-[92vw]'
+            }`}
           style={{
             backgroundColor: 'rgba(24, 18, 14, 0.92)',
             backdropFilter: 'blur(12px)',
@@ -1492,9 +1325,8 @@ export default function App() {
 
             <nav
               aria-label="Navigasi Bab Halaman"
-              className={`hidden md:flex items-center gap-1 overflow-hidden transition-all duration-300 ${
-                islandExpanded ? 'max-w-[420px] opacity-100' : 'max-w-0 opacity-0'
-              }`}
+              className={`hidden md:flex items-center gap-1 overflow-hidden transition-all duration-300 ${islandExpanded ? 'max-w-[420px] opacity-100' : 'max-w-0 opacity-0'
+                }`}
             >
               {[
                 { id: 'penghimpunan', num: '01', label: 'Hitung' },
@@ -1508,11 +1340,10 @@ export default function App() {
                     key={chap.id}
                     href={`#${chap.id}`}
                     aria-current={isCurrent ? 'location' : undefined}
-                    className={`px-2.5 py-1 rounded-full text-[12px] font-semibold whitespace-nowrap transition-colors focus-ring-dark ${
-                      isCurrent
-                        ? 'bg-[#EA580C] text-white'
-                        : 'text-white/75 hover:text-white hover:bg-white/10'
-                    }`}
+                    className={`px-2.5 py-1 rounded-full text-[12px] font-semibold whitespace-nowrap transition-colors focus-ring-dark ${isCurrent
+                      ? 'bg-[#EA580C] text-white'
+                      : 'text-white/75 hover:text-white hover:bg-white/10'
+                      }`}
                   >
                     {chap.num} {chap.label}
                   </a>
@@ -1526,7 +1357,7 @@ export default function App() {
                 onClick={() => setActiveOverlayView('portal')}
                 className="text-[12px] font-semibold text-white/85 hover:text-white whitespace-nowrap px-2 py-1 rounded-full hover:bg-white/10 transition-colors focus-ring-dark"
               >
-                Portal ({bszRecords.length})
+                Portal ({personalBszRecords.length})
               </button>
               <a
                 href="#penghimpunan"
@@ -1586,12 +1417,11 @@ export default function App() {
             <LazismuPemalangLogo variant="light" />
           </a>
 
-          <div className="hidden lg:flex items-center gap-8 text-[15px] font-medium">
+          <div className="hidden lg:flex items-center gap-7 text-[15px] font-medium">
             {[
               { id: 'penghimpunan', label: 'Penghimpunan' },
-              { id: 'prioritas-saw', label: 'Prioritas SAW' },
-              { id: 'penyaluran', label: 'Penyaluran' },
-              { id: 'pemalang', label: 'Pemalang' },
+              { id: 'prioritas-saw', label: 'Alur SPK SAW' },
+              { id: 'penyaluran', label: 'Dokumentasi' },
             ].map((navItem) => (
               <a
                 key={navItem.id}
@@ -1601,15 +1431,22 @@ export default function App() {
                 {navItem.label}
               </a>
             ))}
+            <button
+              type="button"
+              onClick={() => navigate('/pemalang')}
+              className="py-1 text-white/85 hover:text-white border-b border-transparent hover:border-[#FDBA74] transition-colors focus-ring-dark"
+            >
+              Rincian 14 Kec.
+            </button>
           </div>
 
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => setAdminPortalOpen(true)}
+              onClick={() => navigate('/admin')}
               className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/25 text-[13px] font-semibold text-white/90 hover:bg-white/10 hover:text-white transition-colors focus-ring-dark"
             >
-              <span>{authUser ? `Admin (${authUser.role.toUpperCase()})` : 'Portal Amil'}</span>
+              <span>{adminUser ? `Admin (${adminUser.role.toUpperCase()})` : 'Halaman Admin'}</span>
             </button>
 
             <button
@@ -1618,9 +1455,11 @@ export default function App() {
               className="hidden sm:inline-flex items-center gap-2 text-[14px] font-semibold text-white/90 hover:text-white focus-ring-dark"
             >
               <span>Portal Muzakki</span>
-              <span className="px-2 py-0.5 text-[12px] font-bold rounded-[6px] bg-white/15 text-white tabular-nums">
-                {bszRecords.length}
-              </span>
+              {personalBszRecords.length > 0 && (
+                <span className="px-2 py-0.5 text-[12px] font-bold rounded-[6px] bg-white/15 text-white tabular-nums">
+                  {personalBszRecords.length}
+                </span>
+              )}
             </button>
 
             <button
@@ -1665,11 +1504,31 @@ export default function App() {
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
+                  navigate('/pemalang');
+                }}
+                className="px-4 py-3 rounded-[8px] text-left text-[#18181B] hover:bg-[#F4F4F5]"
+              >
+                Rincian 14 Kecamatan Pemalang
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  navigate('/admin');
+                }}
+                className="px-4 py-3 rounded-[8px] text-left text-[#18181B] hover:bg-[#F4F4F5]"
+              >
+                Halaman Admin & SPK SAW
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
                   setActiveOverlayView('portal');
                 }}
                 className="px-4 py-3 rounded-[8px] text-left text-[#EA580C] hover:bg-[#F4F4F5]"
               >
-                Portal Muzakki ({bszRecords.length} BSZ)
+                Portal Muzakki Pribadi
               </button>
               <button
                 type="button"
@@ -1695,7 +1554,7 @@ export default function App() {
             <h1 className="font-bebas text-[clamp(62px,8.6vw,122px)] leading-[0.88] tracking-[0.01em] uppercase">
               <span className="split-mask-line">
                 <span className="split-mask-inner text-[#FB923C]">
-                  Tata Kelola Zakat
+                  Si ZakatMu
                 </span>
               </span>
               <span className="split-mask-line">
@@ -1703,7 +1562,7 @@ export default function App() {
                   className="split-mask-inner text-white"
                   style={{ transitionDelay: '90ms' }}
                 >
-                  Kabupaten Pemalang.
+                  Pemalang.
                 </span>
               </span>
             </h1>
@@ -1723,13 +1582,14 @@ export default function App() {
                 Mulai Hitung Zakat
               </a>
 
-              <a
-                href="#prioritas-saw"
+              <button
+                type="button"
+                onClick={() => navigate('/pemalang')}
                 className="group inline-flex items-center gap-2 h-[46px] px-6 rounded-full bg-white text-[#18181B] text-[15px] font-semibold hover:bg-[#FFF7ED] transition-colors focus-ring-dark"
               >
-                <span>Uji Simulasi SPK SAW</span>
+                <span>Lihat Rincian 14 Kecamatan</span>
                 <IconArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-[3px]" />
-              </a>
+              </button>
             </div>
 
             <div className="mt-5 flex flex-wrap items-center gap-2">
@@ -1883,11 +1743,10 @@ export default function App() {
                         setZakatType(tab.id);
                         setLatestIssuedBsz(null);
                       }}
-                      className={`h-[38px] px-4 rounded-full text-[14px] font-semibold transition-colors focus-ring ${
-                        selected
-                          ? 'bg-[#EA580C] text-white'
-                          : 'bg-white text-[#18181B] border border-[#D4D4D8] hover:border-[#EA580C]'
-                      }`}
+                      className={`h-[38px] px-4 rounded-full text-[14px] font-semibold transition-colors focus-ring ${selected
+                        ? 'bg-[#EA580C] text-white'
+                        : 'bg-white text-[#18181B] border border-[#D4D4D8] hover:border-[#EA580C]'
+                        }`}
                     >
                       {tab.label}
                     </button>
@@ -2063,11 +1922,10 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setIrrigationType('irigasi')}
-                          className={`p-3.5 rounded-[10px] text-left border transition-colors focus-ring ${
-                            irrigationType === 'irigasi'
-                              ? 'bg-[#EA580C] text-white border-[#EA580C]'
-                              : 'bg-white text-[#18181B] border-[#D4D4D8]'
-                          }`}
+                          className={`p-3.5 rounded-[10px] text-left border transition-colors focus-ring ${irrigationType === 'irigasi'
+                            ? 'bg-[#EA580C] text-white border-[#EA580C]'
+                            : 'bg-white text-[#18181B] border-[#D4D4D8]'
+                            }`}
                         >
                           <div className="text-[12px] font-bold uppercase opacity-80">Tarif 5%</div>
                           <div className="text-[15px] font-bold mt-0.5">Irigasi Teknis</div>
@@ -2075,11 +1933,10 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setIrrigationType('tadah_hujan')}
-                          className={`p-3.5 rounded-[10px] text-left border transition-colors focus-ring ${
-                            irrigationType === 'tadah_hujan'
-                              ? 'bg-[#EA580C] text-white border-[#EA580C]'
-                              : 'bg-white text-[#18181B] border-[#D4D4D8]'
-                          }`}
+                          className={`p-3.5 rounded-[10px] text-left border transition-colors focus-ring ${irrigationType === 'tadah_hujan'
+                            ? 'bg-[#EA580C] text-white border-[#EA580C]'
+                            : 'bg-white text-[#18181B] border-[#D4D4D8]'
+                            }`}
                         >
                           <div className="text-[12px] font-bold uppercase opacity-80">Tarif 10%</div>
                           <div className="text-[15px] font-bold mt-0.5">Tadah Hujan</div>
@@ -2139,11 +1996,10 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setRiceGrade('medium')}
-                          className={`p-3.5 rounded-[10px] text-left border transition-colors focus-ring ${
-                            riceGrade === 'medium'
-                              ? 'bg-[#EA580C] text-white border-[#EA580C]'
-                              : 'bg-white text-[#18181B] border-[#D4D4D8]'
-                          }`}
+                          className={`p-3.5 rounded-[10px] text-left border transition-colors focus-ring ${riceGrade === 'medium'
+                            ? 'bg-[#EA580C] text-white border-[#EA580C]'
+                            : 'bg-white text-[#18181B] border-[#D4D4D8]'
+                            }`}
                         >
                           <div className="text-[12px] font-bold uppercase opacity-80">Rp 14.500 / kg</div>
                           <div className="text-[15px] font-bold mt-0.5">Beras Medium</div>
@@ -2151,11 +2007,10 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setRiceGrade('premium')}
-                          className={`p-3.5 rounded-[10px] text-left border transition-colors focus-ring ${
-                            riceGrade === 'premium'
-                              ? 'bg-[#EA580C] text-white border-[#EA580C]'
-                              : 'bg-white text-[#18181B] border-[#D4D4D8]'
-                          }`}
+                          className={`p-3.5 rounded-[10px] text-left border transition-colors focus-ring ${riceGrade === 'premium'
+                            ? 'bg-[#EA580C] text-white border-[#EA580C]'
+                            : 'bg-white text-[#18181B] border-[#D4D4D8]'
+                            }`}
                         >
                           <div className="text-[12px] font-bold uppercase opacity-80">Rp 16.000 / kg</div>
                           <div className="text-[15px] font-bold mt-0.5">Beras Premium</div>
@@ -2203,11 +2058,10 @@ export default function App() {
                       <td className="py-3 px-4 text-[#52525B]">Status Wajib Zakat</td>
                       <td className="py-3 px-4 text-right">
                         <span
-                          className={`inline-block font-bold text-[12px] px-2.5 py-0.5 rounded-[6px] ${
-                            zakatCalculation.isAboveNisab
-                              ? 'bg-[#FFEDD5] text-[#EA580C]'
-                              : 'bg-[#F4F4F5] text-[#3F3F46]'
-                          }`}
+                          className={`inline-block font-bold text-[12px] px-2.5 py-0.5 rounded-[6px] ${zakatCalculation.isAboveNisab
+                            ? 'bg-[#FFEDD5] text-[#EA580C]'
+                            : 'bg-[#F4F4F5] text-[#3F3F46]'
+                            }`}
                         >
                           {zakatCalculation.isAboveNisab ? 'Wajib Zakat' : 'Infak Terikat'}
                         </span>
@@ -2368,7 +2222,7 @@ export default function App() {
       </section>
 
       {/* ====================================================================
-          02 / PRIORITAS SAW (Varied Rhythm: Top Horizontal Weight Strip + Full-Width Table)
+          02 / ALUR PRIORITAS SPK SAW (Narasi Publik Tanpa Rumus & Menjaga Rahasia Mustahik)
       ==================================================================== */}
       <section
         id="prioritas-saw"
@@ -2377,306 +2231,149 @@ export default function App() {
         <div className="px-[var(--gutter)]">
           <SectionHeader
             number="02"
-            label="Prioritas SAW"
-            headline="Prioritas Mustahik Berbasis Data."
-            summary="Keputusan penyaluran bebas subjektivitas: bobot lima kriteria terbuka dan normalisasi matematika SAW dapat diaudit langsung."
-            keyPoints={['5 Kriteria Terukur', 'Normalisasi Cost & Benefit', 'Audit Rumus Terbuka']}
+            label="Alur Prioritas SAW"
+            headline="Bagaimana Zakat Diprioritaskan Secara Adil."
+            summary="Lazismu Kabupaten Pemalang menggunakan Sistem Pendukung Keputusan metode SAW agar penyaluran tepat sasaran tanpa pilih kasih, sambil tetap merahasiakan data pribadi mustahik dari konsumsi publik."
+            keyPoints={['5 Pertimbangan Lapangan', 'Penilaian Objektif & Adil', 'Privasi Mustahik Terjaga']}
           />
 
-          {/* Top Horizontal Weight Configurator Bar */}
-          <div className="rounded-[14px] bg-white border border-[#E4E4E7] p-5 sm:p-6 mb-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E4E4E7]">
-              <div className="flex items-center gap-3">
-                <span className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#EA580C]">
-                  Bobot Kriteria SAW
-                </span>
-                <span className="text-[13px] font-semibold text-[#52525B] tabular-nums">
-                  Total Input: {sawResults.totalWeight}%
-                </span>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { id: 'standard' as const, label: 'Standar' },
-                  { id: 'vulnerable' as const, label: 'Lansia & Rentan' },
-                  { id: 'economy' as const, label: 'Ekonomi' },
-                ].map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => applyWeightPreset(p.id)}
-                    className="h-[34px] px-3.5 rounded-[8px] bg-[#F4F4F5] text-[13px] font-semibold text-[#18181B] hover:bg-[#EA580C] hover:text-white transition-colors focus-ring"
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
+          {/* 5 Pertimbangan Utama (C1 - C5) dalam Narasi Tanpa Rumus */}
+          <div className="mb-8">
+            <div className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#EA580C] mb-3">
+              Lima Pertimbangan Utama Survei Amil (C1 hingga C5)
             </div>
-
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
               {[
-                { key: 'c1' as const, code: 'C1', name: 'Penghasilan', type: 'Cost' },
-                { key: 'c2' as const, code: 'C2', name: 'Tanggungan', type: 'Benefit' },
-                { key: 'c3' as const, code: 'C3', name: 'Kondisi Rumah', type: 'Cost' },
-                { key: 'c4' as const, code: 'C4', name: 'Rentan', type: 'Benefit' },
-                { key: 'c5' as const, code: 'C5', name: 'Urgensi', type: 'Benefit' },
-              ].map((crit) => {
-                const rawVal = weights[crit.key];
-                const effectivePct = Math.round(sawResults.normW[crit.key] * 100);
-                return (
-                  <div key={crit.key}>
-                    <label
-                      htmlFor={`slider-${crit.key}`}
-                      className="flex items-center justify-between text-[13px] font-semibold text-[#18181B] mb-2"
-                    >
-                      <span>
-                        {crit.code} {crit.name} ({crit.type})
+                {
+                  code: 'C1',
+                  title: 'Penghasilan Keluarga',
+                  priority: 'Semakin rendah, semakin utama',
+                  narrative:
+                    'Amil mencatat rata-rata pendapatan bulanan keluarga. Rumah tangga dengan pemasukan paling kecil mendapat perhatian paling awal agar kebutuhan makan harian segera terbantu.',
+                },
+                {
+                  code: 'C2',
+                  title: 'Jumlah Tanggungan',
+                  priority: 'Semakin banyak, semakin utama',
+                  narrative:
+                    'Menghitung berapa banyak anggota keluarga yang bergantung pada pencari nafkah. Beban hidup yang lebih berat membuat keluarga tersebut lebih diprioritaskan.',
+                },
+                {
+                  code: 'C3',
+                  title: 'Kondisi Tempat Tinggal',
+                  priority: 'Semakin memprihatinkan, semakin utama',
+                  narrative:
+                    'Menilai kelayakan fisik rumah dari hasil kunjungan langsung, seperti kondisi lantai, dinding, atap, serta apakah rumah milik sendiri atau menumpang.',
+                },
+                {
+                  code: 'C4',
+                  title: 'Kelompok Rentan',
+                  priority: 'Ada lansia/yatim, semakin utama',
+                  narrative:
+                    'Memberi perlindungan ekstra bagi keluarga yang merawat lansia, penyandang disabilitas, anak yatim, atau ibu tunggal yang menjadi tulang punggung.',
+                },
+                {
+                  code: 'C5',
+                  title: 'Urgensi & Riwayat Bantuan',
+                  priority: 'Mendesak & belum dibantu, semakin utama',
+                  narrative:
+                    'Memastikan keluarga dalam keadaan paling darurat dan belum pernah menerima bantuan sebelumnya tidak terlewat dari antrean penyaluran zakat.',
+                },
+              ].map((crit) => (
+                <article
+                  key={crit.code}
+                  onPointerMove={handleSpotlightMove}
+                  className="spotlight-card rounded-[14px] bg-white border border-[#E4E4E7] p-5 flex flex-col justify-between gap-3"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bebas text-[28px] leading-none text-[#EA580C]">
+                        {crit.code}
                       </span>
-                      <span className="text-[#EA580C] tabular-nums">{effectivePct}%</span>
-                    </label>
-                    <input
-                      id={`slider-${crit.key}`}
-                      type="range"
-                      min="5"
-                      max="60"
-                      step="5"
-                      value={rawVal}
-                      onChange={(e) =>
-                        setWeights((prev) => ({
-                          ...prev,
-                          [crit.key]: Number(e.target.value),
-                        }))
-                      }
-                      className="w-full lazismu-slider"
-                    />
+                      <span className="text-[11px] font-bold uppercase tracking-wide text-[#52525B] bg-[#F4F4F5] px-2 py-0.5 rounded-[6px]">
+                        Kriteria
+                      </span>
+                    </div>
+                    <h3 className="text-[17px] font-bold text-[#18181B] mt-2 leading-snug">
+                      {crit.title}
+                    </h3>
+                    <p className="text-[14px] leading-[1.6] text-[#52525B] mt-2">
+                      {crit.narrative}
+                    </p>
                   </div>
-                );
-              })}
+                  <div className="pt-3 border-t border-[#E4E4E7] text-[12px] font-semibold text-[#C2410C]">
+                    {crit.priority}
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
 
-          {/* Full-Width Interactive SAW Table */}
-          <div className="rounded-[14px] bg-white border border-[#E4E4E7] p-5 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E4E4E7]">
-              <div role="tablist" aria-label="Tampilan Tabel SPK SAW" className="flex flex-wrap gap-2">
-                {[
-                  { id: 'ranking' as const, label: '01 · Peringkat Preferensi (V)' },
-                  { id: 'matrix_x' as const, label: '02 · Matriks Keputusan (X)' },
-                  { id: 'matrix_r' as const, label: '03 · Normalisasi (R)' },
-                ].map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={sawViewTab === t.id}
-                    onClick={() => setSawViewTab(t.id)}
-                    className={`h-[36px] px-4 rounded-full text-[13px] font-semibold transition-colors focus-ring ${
-                      sawViewTab === t.id
-                        ? 'bg-[#18181B] text-white'
-                        : 'bg-[#F4F4F5] text-[#18181B] hover:bg-[#E4E4E7]'
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
+          {/* 4 Langkah Alur Penentuan Prioritas (Narasi Ringkas Tanpa Rumus) */}
+          <div className="rounded-[14px] bg-white border border-[#E4E4E7] p-6 sm:p-7">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#E4E4E7]">
+              <div>
+                <div className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#EA580C]">
+                  Alur Kerja Keputusan SPK SAW
+                </div>
+                <h3 className="font-bebas text-[30px] text-[#18181B] leading-none mt-1">
+                  Empat Tahap Penentuan Penerima Zakat
+                </h3>
               </div>
-              <span className="text-[13px] text-[#52525B]">
-                Klik baris untuk membedah rumus skor
-              </span>
+              <p className="text-[14px] text-[#52525B] max-w-[48ch]">
+                Seluruh proses berjalan sistematis di sistem internal Lazismu tanpa menampilkan identitas penerima di ruang publik.
+              </p>
             </div>
 
-            {sawViewTab === 'ranking' && (
-              <div className="mt-4 overflow-hidden rounded-[8px] border border-[#E4E4E7]">
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[680px] border-collapse text-left text-[14px]">
-                    <thead>
-                      <tr className="border-b border-[#E4E4E7] bg-[#F8F9FA] text-[12px] font-bold uppercase text-[#52525B]">
-                        <th scope="col" className="py-3 px-4 text-center">Rank</th>
-                        <th scope="col" className="py-3 px-4">Mustahik & Kecamatan</th>
-                        <th scope="col" className="py-3 px-4">Ashnaf</th>
-                        <th scope="col" className="py-3 px-4 text-right">Rekomendasi</th>
-                        <th scope="col" className="py-3 px-4 text-right">Skor (V)</th>
-                        <th scope="col" className="py-3 px-4 text-center">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#E4E4E7] tabular-nums">
-                      {sawResults.ranked.map((item, idx) => {
-                        const rankNumber = String(idx + 1).padStart(2, '0');
-                        const barWidthPct = Math.min(100, Math.round(item.preferenceV * 100));
-                        const isTop = idx === 0;
-                        const isInspected = inspectedMustahik?.id === item.id;
-                        return (
-                          <tr
-                            key={item.id}
-                            onClick={() => setInspectedMustahikId(item.id)}
-                            className={`cursor-pointer transition-colors hover:bg-[#FFF7ED] ${
-                              isInspected ? 'bg-[#FFF7ED]' : ''
-                            }`}
-                          >
-                            <td className="py-3.5 px-4 text-center">
-                              <span
-                                className={`inline-flex w-8 h-8 rounded-[8px] items-center justify-center font-bebas text-[18px] ${
-                                  isTop
-                                    ? 'bg-[#EA580C] text-white'
-                                    : 'bg-[#F4F4F5] text-[#18181B]'
-                                }`}
-                              >
-                                {rankNumber}
-                              </span>
-                            </td>
-                            <td className="py-3.5 px-4">
-                              <div className="font-semibold text-[15px] text-[#18181B]">{item.name}</div>
-                              <div className="text-[13px] text-[#52525B]">
-                                Kec. {item.districtName} · {formatRupiah(item.c1_income)}/bln
-                              </div>
-                            </td>
-                            <td className="py-3.5 px-4">
-                              <span className="inline-block px-2.5 py-0.5 rounded-[6px] text-[12px] font-semibold bg-[#F4F4F5] text-[#18181B]">
-                                {item.ashnaf}
-                              </span>
-                            </td>
-                            <td className="py-3.5 px-4 text-right font-semibold text-[#18181B]">
-                              {formatRupiah(item.recommendedGrant)}
-                            </td>
-                            <td className="py-3.5 px-4 text-right">
-                              <div className="font-bebas text-[20px] text-[#18181B] leading-none">
-                                {item.preferenceV.toFixed(4)}
-                              </div>
-                              <div className="mt-1.5 h-[4px] w-full rounded-[2px] bg-[#E4E4E7] overflow-hidden">
-                                <div
-                                  className="h-full rounded-[2px] transition-all duration-300"
-                                  style={{
-                                    width: `${barWidthPct}%`,
-                                    backgroundColor: isTop ? '#EA580C' : '#EA580C',
-                                  }}
-                                />
-                              </div>
-                            </td>
-                            <td className="py-3.5 px-4 text-center">
-                              <span
-                                className={`inline-block px-2.5 py-0.5 rounded-[6px] text-[12px] font-semibold ${
-                                  item.status === 'Tersalurkan'
-                                    ? 'bg-[#FFEDD5] text-[#EA580C]'
-                                    : 'bg-[#F4F4F5] text-[#3F3F46]'
-                                }`}
-                              >
-                                {item.status}
-                              </span>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-
-                {inspectedMustahik && (
-                  <div className="border-t border-[#E4E4E7] bg-[#F8F9FA] p-4 sm:px-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-[14px]">
-                    <div>
-                      <span className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#EA580C]">
-                        Bedah Rumus Preferensi:
-                      </span>
-                      <div className="font-semibold text-[#18181B] mt-0.5">
-                        {inspectedMustahik.name} ({inspectedMustahik.ashnaf}, {inspectedMustahik.districtName})
-                      </div>
-                      <div className="text-[13px] text-[#52525B] mt-1 tabular-nums">
-                        V = ({sawResults.normW.c1.toFixed(2)}×{inspectedMustahik.r.r1.toFixed(2)}) + (
-                        {sawResults.normW.c2.toFixed(2)}×{inspectedMustahik.r.r2.toFixed(2)}) + (
-                        {sawResults.normW.c3.toFixed(2)}×{inspectedMustahik.r.r3.toFixed(2)}) + (
-                        {sawResults.normW.c4.toFixed(2)}×{inspectedMustahik.r.r4.toFixed(2)}) + (
-                        {sawResults.normW.c5.toFixed(2)}×{inspectedMustahik.r.r5.toFixed(2)})
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <div className="text-right">
-                        <div className="text-[12px] font-semibold text-[#52525B]">Skor Akhir V</div>
-                        <div className="font-bebas text-[26px] leading-none text-[#EA580C] tabular-nums">
-                          {inspectedMustahik.preferenceV.toFixed(4)}
-                        </div>
-                      </div>
-                      {inspectedMustahik.status === 'Siap Salur' && (
-                        <a
-                          href="#penyaluran"
-                          onClick={() => setSelectedMustahikId(inspectedMustahik.id)}
-                          className="h-[36px] px-4 rounded-full bg-[#18181B] text-white text-[13px] font-semibold inline-flex items-center hover:bg-[#EA580C] transition-colors"
-                        >
-                          Salurkan
-                        </a>
-                      )}
-                    </div>
+            <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+              {[
+                {
+                  step: '01',
+                  title: 'Survei Langsung ke Rumah',
+                  desc: 'Amil lapangan mengunjungi calon penerima dari delapan golongan ashnaf untuk mencatat kondisi ekonomi, tanggungan, rumah, kerentanan, dan urgensi secara faktual.',
+                },
+                {
+                  step: '02',
+                  title: 'Penyetaraan Ukuran Penilaian',
+                  desc: 'Karena lima kondisi tersebut berbeda satuannya (rupiah, jumlah anggota keluarga, hingga kondisi rumah), sistem menyetarakan semuanya agar bisa dibandingkan secara adil.',
+                },
+                {
+                  step: '03',
+                  title: 'Penyesuaian Bobot Kebijakan',
+                  desc: 'Setiap faktor diberi porsi pengaruh sesuai amanah syariah dan prioritas lembaga, sehingga faktor kerentanan ekonomi dan lansia mendapat perhatian lebih kuat.',
+                },
+                {
+                  step: '04',
+                  title: 'Urutan Prioritas Internal Amil',
+                  desc: 'Sistem menyusun daftar antrean dari yang paling mendesak hingga mampu menunggu, agar amil bisa segera menyalurkan bantuan ke keluarga yang paling membutuhkan.',
+                },
+              ].map((s) => (
+                <div key={s.step} className="space-y-2">
+                  <div className="inline-flex items-center justify-center w-9 h-9 rounded-[8px] bg-[#FFF7ED] border border-[#FDBA74] font-bebas text-[20px] text-[#EA580C]">
+                    {s.step}
                   </div>
-                )}
-              </div>
-            )}
-
-            {sawViewTab === 'matrix_x' && (
-              <div className="mt-4 overflow-hidden rounded-[8px] border border-[#E4E4E7]">
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[660px] border-collapse text-left text-[14px]">
-                    <thead>
-                      <tr className="border-b border-[#E4E4E7] bg-[#F8F9FA] text-[12px] font-bold uppercase text-[#52525B]">
-                        <th scope="col" className="py-3 px-4">Mustahik</th>
-                        <th scope="col" className="py-3 px-3 text-right">C1 (Cost)</th>
-                        <th scope="col" className="py-3 px-3 text-center">C2 (Benefit)</th>
-                        <th scope="col" className="py-3 px-3 text-center">C3 (Cost)</th>
-                        <th scope="col" className="py-3 px-3 text-center">C4 (Benefit)</th>
-                        <th scope="col" className="py-3 px-3 text-center">C5 (Benefit)</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#E4E4E7] tabular-nums">
-                      {sawResults.ranked.map((m, idx) => (
-                        <tr key={m.id} className="hover:bg-[#FFF7ED]">
-                          <td className="py-3 px-4 font-semibold text-[#18181B]">
-                            A{idx + 1} · {m.name}
-                          </td>
-                          <td className="py-3 px-3 text-right">{formatRupiah(m.c1_income)}</td>
-                          <td className="py-3 px-3 text-center">{m.c2_dependents} jiwa</td>
-                          <td className="py-3 px-3 text-center">{m.c3_house} / 5</td>
-                          <td className="py-3 px-3 text-center">{m.c4_vulnerable} / 5</td>
-                          <td className="py-3 px-3 text-center">{m.c5_urgency} / 5</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                  <h4 className="text-[16px] font-bold text-[#18181B]">{s.title}</h4>
+                  <p className="text-[14px] leading-[1.6] text-[#52525B]">{s.desc}</p>
                 </div>
-              </div>
-            )}
+              ))}
+            </div>
 
-            {sawViewTab === 'matrix_r' && (
-              <div className="mt-4 overflow-hidden rounded-[8px] border border-[#E4E4E7]">
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[660px] border-collapse text-left text-[14px]">
-                    <thead>
-                      <tr className="border-b border-[#E4E4E7] bg-[#F8F9FA] text-[12px] font-bold uppercase text-[#52525B]">
-                        <th scope="col" className="py-3 px-4">Mustahik</th>
-                        <th scope="col" className="py-3 px-3 text-center">r1</th>
-                        <th scope="col" className="py-3 px-3 text-center">r2</th>
-                        <th scope="col" className="py-3 px-3 text-center">r3</th>
-                        <th scope="col" className="py-3 px-3 text-center">r4</th>
-                        <th scope="col" className="py-3 px-3 text-center">r5</th>
-                        <th scope="col" className="py-3 px-4 text-right text-[#EA580C]">Skor V</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#E4E4E7] tabular-nums">
-                      {sawResults.ranked.map((m) => (
-                        <tr key={m.id} className="hover:bg-[#FFF7ED]">
-                          <td className="py-3 px-4 font-semibold text-[#18181B]">{m.name}</td>
-                          <td className="py-3 px-3 text-center">{m.r.r1.toFixed(3)}</td>
-                          <td className="py-3 px-3 text-center">{m.r.r2.toFixed(3)}</td>
-                          <td className="py-3 px-3 text-center">{m.r.r3.toFixed(3)}</td>
-                          <td className="py-3 px-3 text-center">{m.r.r4.toFixed(3)}</td>
-                          <td className="py-3 px-3 text-center">{m.r.r5.toFixed(3)}</td>
-                          <td className="py-3 px-4 text-right font-bebas text-[20px] text-[#EA580C]">
-                            {m.preferenceV.toFixed(4)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
+            {/* Catatan Etika Privasi & Tautan ke Halaman Admin */}
+            <div className="mt-7 pt-6 border-t border-[#E4E4E7] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <p className="text-[14px] text-[#3F3F46] leading-[1.6] max-w-2xl">
+                <strong className="text-[#18181B]">Mengapa daftar nama & urutan mustahik tidak ditampilkan di sini?</strong>{' '}
+                Untuk menjaga martabat penerima manfaat dan mencegah dampak sosial negatif, data lengkap mustahik beserta skala prioritas SPK SAW hanya dapat diakses petugas melalui <strong>Halaman Admin</strong>.
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate('/admin')}
+                className="btn-directional shrink-0 h-[44px] px-5 rounded-full bg-[#18120E] text-white text-[13px] font-semibold inline-flex items-center gap-2 focus-ring"
+                style={{ '--fill-hover': '#EA580C' } as React.CSSProperties}
+              >
+                <span>Buka Halaman Admin & SPK SAW</span>
+                <IconArrowRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -2750,19 +2447,18 @@ export default function App() {
             </article>
 
             <div className="lg:col-span-5 flex flex-col justify-between gap-3">
-              {DISTRIBUTION_MOMENTS.map((item, idx) => {
+              {stories.map((item, idx) => {
                 const isSelected = featuredStoryIdx === idx;
                 return (
                   <button
-                    key={item.code}
+                    key={item.id ?? item.code}
                     type="button"
                     onPointerMove={handleSpotlightMove}
                     onClick={() => setFeaturedStoryIdx(idx)}
-                    className={`spotlight-card p-5 rounded-[12px] border text-left transition-all duration-300 focus-ring ${
-                      isSelected
-                        ? 'bg-[#18120E] text-white border-[#18120E] translate-x-1'
-                        : 'bg-[#F8F9FA] text-[#18181B] border-[#E4E4E7] hover:bg-[#F4F4F5]'
-                    }`}
+                    className={`spotlight-card p-5 rounded-[12px] border text-left transition-all duration-300 focus-ring ${isSelected
+                      ? 'bg-[#18120E] text-white border-[#18120E] translate-x-1'
+                      : 'bg-[#F8F9FA] text-[#18181B] border-[#E4E4E7] hover:bg-[#F4F4F5]'
+                      }`}
                   >
                     <div className="flex items-center justify-between text-[12px] font-bold uppercase tracking-[0.08em]">
                       <span className={isSelected ? 'text-[#FDBA74]' : 'text-[#EA580C]'}>
@@ -2797,11 +2493,11 @@ export default function App() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
               <button
                 type="button"
-                onClick={() => setAdminPortalOpen(true)}
+                onClick={() => navigate('/admin')}
                 className="btn-directional h-[46px] px-6 rounded-full bg-[#18120E] text-white text-[14px] font-semibold inline-flex items-center justify-center gap-2 focus-ring"
                 style={{ '--fill-hover': '#EA580C' } as React.CSSProperties}
               >
-                <span>{authUser ? 'Buka Portal Admin & Amil' : 'Masuk Portal Admin & Amil'}</span>
+                <span>{adminUser ? 'Buka Halaman Admin & Dokumentasi' : 'Masuk Halaman Admin'}</span>
                 <IconArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -2889,200 +2585,50 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-            <div
-              role="tablist"
-              aria-label="Filter Sub-Wilayah Kabupaten Pemalang"
-              className="flex flex-wrap gap-2"
-            >
-              {[
-                { id: 'Semua' as const, label: 'Semua (14 Kecamatan)' },
-                { id: 'Timur' as const, label: 'Sub Timur (4 Kec.)' },
-                { id: 'Tengah' as const, label: 'Sub Tengah (3 Kec.)' },
-                { id: 'Selatan' as const, label: 'Sub Selatan (7 Kec.)' },
-              ].map((sub) => {
-                const active = subRegionFilter === sub.id;
-                return (
-                  <button
-                    key={sub.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setSubRegionFilter(sub.id)}
-                    className={`h-[38px] px-4 rounded-full text-[13px] font-semibold transition-colors focus-ring ${
-                      active
-                        ? 'bg-[#EA580C] text-white'
-                        : 'bg-white text-[#18181B] border border-[#D4D4D8] hover:border-[#EA580C]'
-                    }`}
-                  >
-                    {sub.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <span className="text-[13px] text-[#52525B]">
-              Pilih kecamatan untuk melihat rincian program & 8 ashnaf
-            </span>
+          {/* Ringkasan 3 Sub-Wilayah Kultur Pemalang + Tombol ke Halaman Baru /pemalang */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            {subRegions.map((region) => (
+              <div
+                key={region.name}
+                onPointerMove={handleSpotlightMove}
+                className="spotlight-card rounded-[14px] bg-white border border-[#E4E4E7] p-5"
+              >
+                <div className="flex items-center justify-between text-[12px] font-bold uppercase tracking-[0.08em]">
+                  <span className="text-[#EA580C]">Sub-Wilayah {region.name}</span>
+                  <span className="text-[#52525B]">{region.districtCount} Kecamatan</span>
+                </div>
+                <div className="font-bebas text-[32px] text-[#18181B] leading-none mt-2 tabular-nums">
+                  <SmoothNumber value={region.disbursedAmount} formatter={formatRupiah} />
+                </div>
+                <div className="text-[13px] text-[#52525B] mt-1.5">
+                  {region.distributedCount} penyaluran tuntas · {region.mustahikCount} mustahik terdata
+                </div>
+              </div>
+            ))}
           </div>
 
-          <div ref={districtBoardRef}>
-            {/* Horizontal Scroll Track Header Controls */}
-            <div className="flex items-center justify-between gap-4 mb-3">
-              <div className="flex items-center gap-3 flex-1">
-                <span className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#52525B] whitespace-nowrap">
-                  Trek Horizontal ({filteredDistricts.length} Kec.)
-                </span>
-                <div className="h-[3px] flex-1 max-w-[180px] rounded-full bg-[#E4E4E7] overflow-hidden">
-                  <div
-                    className="h-full bg-[#EA580C] transition-all duration-150"
-                    style={{ width: `${Math.max(18, trackScrollPct)}%` }}
-                  />
-                </div>
+          <div className="rounded-[14px] bg-[#18120E] text-white p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <div className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#FDBA74]">
+                Halaman Transparansi Khusus · Sinkron Real-Time Database
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => nudgeDistrictTrack(-1)}
-                  aria-label="Geser daftar kecamatan ke kiri"
-                  className="w-8 h-8 rounded-full border border-[#D4D4D8] bg-white text-[#18181B] flex items-center justify-center hover:border-[#EA580C] focus-ring"
-                >
-                  <span aria-hidden="true">←</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => nudgeDistrictTrack(1)}
-                  aria-label="Geser daftar kecamatan ke kanan"
-                  className="w-8 h-8 rounded-full border border-[#D4D4D8] bg-white text-[#18181B] flex items-center justify-center hover:border-[#EA580C] focus-ring"
-                >
-                  <span aria-hidden="true">→</span>
-                </button>
-              </div>
+              <h3 className="font-bebas text-[32px] sm:text-[38px] leading-none text-white">
+                Lihat Rincian Pembagian Zakat 14 Kecamatan Pemalang.
+              </h3>
+              <p className="text-[15px] text-white/80 leading-[1.6]">
+                Telusuri papan sebaran per kecamatan (Comal hingga Watukumpul), proporsi delapan ashnaf, serta buku besar penyaluran anonim terverifikasi pada halaman rincian khusus agar halaman utama tetap ringkas.
+              </p>
             </div>
 
-            <div
-              ref={districtTrackRef}
-              onScroll={handleTrackScroll}
-              role="tablist"
-              aria-label="Daftar Kecamatan Kabupaten Pemalang"
-              className="horizontal-track flex gap-3 overflow-x-auto snap-x snap-mandatory pb-3"
+            <button
+              type="button"
+              onClick={() => navigate('/pemalang')}
+              className="btn-directional shrink-0 h-[48px] px-7 rounded-full bg-[#EA580C] text-white text-[15px] font-semibold inline-flex items-center gap-2 focus-ring-dark"
+              style={{ '--fill-hover': '#C2410C' } as React.CSSProperties}
             >
-              {filteredDistricts.map((dist, idx) => {
-                const isSelected = dist.id === activeDistrict.id;
-                const animatedBarHeight = districtBoardInView ? dist.allocationShare : 0;
-
-                return (
-                  <button
-                    key={dist.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onPointerMove={handleSpotlightMove}
-                    onClick={() => setSelectedDistrictId(dist.id)}
-                    className={`spotlight-card snap-start shrink-0 w-[148px] sm:w-[162px] rounded-[12px] border py-4 px-3.5 flex flex-col items-center justify-between text-center transition-all duration-200 focus-ring ${
-                      isSelected
-                        ? 'bg-[#18120E] text-white border-[#18120E] -translate-y-0.5 shadow-md'
-                        : 'bg-white text-[#18181B] border-[#E4E4E7] hover:border-[#EA580C]'
-                    }`}
-                  >
-                    <div className="w-full flex items-center justify-between text-[12px] font-bold tabular-nums">
-                      <span className={isSelected ? 'text-white/60' : 'text-[#71717A]'}>
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <span>{dist.allocationShare}%</span>
-                    </div>
-
-                    <div
-                      className="my-3 w-[20px] h-[56px] rounded-[3px] flex items-end overflow-hidden"
-                      style={{
-                        backgroundColor: isSelected ? 'rgba(255, 255, 255, 0.16)' : '#F4F4F5',
-                      }}
-                    >
-                      <div
-                        className="w-full rounded-[3px] transition-all duration-500"
-                        style={{
-                          height: `${animatedBarHeight}%`,
-                          backgroundColor: isSelected ? '#FDBA74' : '#EA580C',
-                        }}
-                      />
-                    </div>
-
-                    <div className="font-bebas text-[19px] leading-tight break-words max-w-full">
-                      {dist.name}
-                    </div>
-
-                    <div className={`text-[12px] mt-0.5 tabular-nums ${isSelected ? 'text-white/75' : 'text-[#52525B]'}`}>
-                      {dist.subRegion} · {dist.mustahikCount} jiwa
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div
-              key={activeDistrict.id}
-              onPointerMove={handleSpotlightMove}
-              className="spotlight-card modal-morph-in mt-6 rounded-[14px] bg-white border border-[#E4E4E7] p-6 sm:p-7"
-            >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-6 border-b border-[#E4E4E7]">
-                <div className="lg:col-span-6">
-                  <div className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#EA580C]">
-                    Sub-Wilayah {activeDistrict.subRegion} · Kabupaten Pemalang
-                  </div>
-                  <h3 className="font-bebas text-[34px] sm:text-[42px] text-[#18181B] leading-[1] mt-1.5">
-                    Kecamatan {activeDistrict.name}.
-                  </h3>
-                </div>
-
-                <div className="lg:col-span-6">
-                  <div className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#52525B]">
-                    Program Unggulan Terlaksana
-                  </div>
-                  <p className="text-[17px] font-semibold text-[#18181B] mt-1 leading-[1.4]">
-                    {activeDistrict.leadProgram}
-                  </p>
-                  <p className="text-[14px] text-[#52525B] mt-1">
-                    Sebaran Ashnaf: {activeDistrict.ashnafBreakdown}
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-6 grid grid-cols-2 lg:grid-cols-4 gap-6">
-                <div>
-                  <div className="text-[12px] font-semibold text-[#52525B]">Dana Tersalurkan</div>
-                  <div className="font-bebas text-[28px] text-[#18181B] leading-none mt-1.5 tabular-nums">
-                    <SmoothNumber value={activeDistrict.disbursedAmount} formatter={formatRupiah} />
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[12px] font-semibold text-[#52525B]">Penerima Manfaat</div>
-                  <div className="font-bebas text-[28px] text-[#EA580C] leading-none mt-1.5 tabular-nums">
-                    <SmoothNumber
-                      value={activeDistrict.mustahikCount}
-                      formatter={(v) => `${Math.round(v)} Mustahik`}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[12px] font-semibold text-[#52525B]">Partisipasi Muzakki</div>
-                  <div className="font-bebas text-[28px] text-[#18181B] leading-none mt-1.5 tabular-nums">
-                    <SmoothNumber
-                      value={activeDistrict.muzakkiCount}
-                      formatter={(v) => `${Math.round(v)} Muzakki`}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[12px] font-semibold text-[#52525B]">Capaian Target</div>
-                  <div className="font-bebas text-[28px] text-[#EA580C] leading-none mt-1.5 tabular-nums">
-                    <SmoothNumber
-                      value={activeDistrict.allocationShare}
-                      formatter={(v) => `${Math.round(v)}%`}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
+              <span>Buka Rincian 14 Kecamatan</span>
+              <IconArrowRight className="w-4 h-4" />
+            </button>
           </div>
         </div>
       </section>
@@ -3117,13 +2663,23 @@ export default function App() {
                 </h4>
                 <ul className="space-y-2 text-[14px] text-white/80">
                   <li>
+                    <button type="button" onClick={() => navigate('/pemalang')} className="hover:text-white">
+                      Rincian 14 Kecamatan
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" onClick={() => navigate('/admin')} className="hover:text-white">
+                      Halaman Admin & SPK SAW
+                    </button>
+                  </li>
+                  <li>
                     <button type="button" onClick={() => setActiveOverlayView('portal')} className="hover:text-white">
-                      Portal Muzakki
+                      Portal Muzakki Pribadi
                     </button>
                   </li>
                   <li>
                     <button type="button" onClick={() => setActiveOverlayView('verify')} className="hover:text-white">
-                      Verifikasi BSZ
+                      Verifikasi BSZ QR
                     </button>
                   </li>
                 </ul>
@@ -3259,16 +2815,16 @@ export default function App() {
               </p>
 
               <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-                <a
-                  href="#pemalang"
+                <button
+                  type="button"
                   onClick={() => {
-                    setSubRegionFilter(selectedMomentModal.targetSubRegion);
                     setSelectedMomentModal(null);
+                    navigate('/pemalang');
                   }}
                   className="h-[40px] px-5 rounded-full bg-[#EA580C] text-white text-[13px] font-semibold inline-flex items-center hover:bg-[#C2410C] transition-colors focus-ring"
                 >
-                  Filter Sub-{selectedMomentModal.targetSubRegion}
-                </a>
+                  Lihat Rincian 14 Kecamatan
+                </button>
                 <button
                   type="button"
                   onClick={() => setSelectedMomentModal(null)}
@@ -3300,24 +2856,22 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setActiveOverlayView('verify')}
-                  className={`h-[36px] px-4 rounded-full text-[13px] font-semibold transition-colors ${
-                    activeOverlayView === 'verify'
-                      ? 'bg-[#EA580C] text-white'
-                      : 'bg-[#F4F4F5] text-[#18181B]'
-                  }`}
+                  className={`h-[36px] px-4 rounded-full text-[13px] font-semibold transition-colors ${activeOverlayView === 'verify'
+                    ? 'bg-[#EA580C] text-white'
+                    : 'bg-[#F4F4F5] text-[#18181B]'
+                    }`}
                 >
                   Verifikasi BSZ QR
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveOverlayView('portal')}
-                  className={`h-[36px] px-4 rounded-full text-[13px] font-semibold transition-colors ${
-                    activeOverlayView === 'portal'
-                      ? 'bg-[#EA580C] text-white'
-                      : 'bg-[#F4F4F5] text-[#18181B]'
-                  }`}
+                  className={`h-[36px] px-4 rounded-full text-[13px] font-semibold transition-colors ${activeOverlayView === 'portal'
+                    ? 'bg-[#EA580C] text-white'
+                    : 'bg-[#F4F4F5] text-[#18181B]'
+                    }`}
                 >
-                  Portal Muzakki ({bszRecords.length})
+                  Portal Muzakki Pribadi ({personalBszRecords.length})
                 </button>
               </div>
 
@@ -3334,7 +2888,7 @@ export default function App() {
             {activeOverlayView === 'verify' && (
               <div className="mt-6">
                 <div className="text-[12px] font-bold uppercase text-[#EA580C]">
-                  Otentikasi Dokumen Zakat
+                  Otentikasi Dokumen Zakat (By Serial Number)
                 </div>
                 <h3 className="font-bebas text-[28px] text-[#18181B] leading-tight mt-1">
                   Verifikasi Keaslian Bukti Setor Zakat.
@@ -3349,24 +2903,23 @@ export default function App() {
                     type="text"
                     value={verifySerialInput}
                     onChange={(e) => setVerifySerialInput(e.target.value)}
-                    placeholder="Masukkan nomor seri BSZ..."
+                    placeholder="Contoh: BSZ-PML-2026-00142"
                     className="flex-1 h-[46px] px-3.5 rounded-[10px] bg-[#F8F9FA] border border-[#D4D4D8] text-[15px] font-semibold text-[#18181B] focus-ring"
                   />
-                  <div className="flex gap-1.5 flex-wrap">
-                    {bszRecords.slice(0, 2).map((r) => (
-                      <button
-                        key={r.serial}
-                        type="button"
-                        onClick={() => setVerifySerialInput(r.serial)}
-                        className="h-[46px] px-3.5 rounded-[10px] bg-[#F4F4F5] border border-[#E4E4E7] text-[12px] font-semibold text-[#18181B]"
-                      >
-                        {r.serial}
-                      </button>
-                    ))}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setVerifySerialInput('BSZ-PML-2026-00142')}
+                    className="h-[46px] px-3.5 rounded-[10px] bg-[#F4F4F5] border border-[#E4E4E7] text-[12px] font-semibold text-[#18181B] hover:border-[#EA580C]"
+                  >
+                    Contoh Seri
+                  </button>
                 </div>
 
-                {verifiedBszResult ? (
+                {isVerifyingBsz ? (
+                  <div className="mt-6 p-5 rounded-[12px] bg-[#F8F9FA] border border-[#E4E4E7] text-[14px] text-[#52525B]">
+                    Memeriksa nomor seri pada register BSZ Lazismu Pemalang...
+                  </div>
+                ) : verifiedApiRecord ? (
                   <div className="mt-6 p-5 rounded-[12px] bg-[#FFF7ED] border border-[#FDBA74] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
                     <div className="space-y-2">
                       <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#EA580C] text-white text-[12px] font-bold uppercase">
@@ -3374,22 +2927,32 @@ export default function App() {
                         <span>Terverifikasi Sah · Lazismu Pemalang</span>
                       </div>
                       <div className="font-bebas text-[24px] text-[#18181B]">
-                        {verifiedBszResult.serial}
+                        {verifiedApiRecord.serial}
                       </div>
                       <div className="text-[14px] text-[#3F3F46] space-y-1">
                         <p>
-                          Muzakki: <strong>{verifiedBszResult.muzakkiName}</strong> ({verifiedBszResult.district})
+                          Muzakki: <strong>{verifiedApiRecord.muzakkiName}</strong> ({verifiedApiRecord.district})
                         </p>
                         <p>
-                          Nominal: <strong>{verifiedBszResult.zakatType} · {formatRupiah(verifiedBszResult.amount)}</strong>
+                          Nominal: <strong>{verifiedApiRecord.zakatType} · {formatRupiah(verifiedApiRecord.amount)}</strong>
                         </p>
                         <p>
-                          Status: <strong className="text-[#EA580C]">{verifiedBszResult.status}</strong>, {verifiedBszResult.allocatedTo}
+                          Status: <strong className="text-[#EA580C]">{verifiedApiRecord.status}</strong>, {verifiedApiRecord.allocatedTo}
                         </p>
+                      </div>
+                      <div className="pt-2">
+                        <a
+                          href={backendApi.getBszPdfUrl(verifiedApiRecord.serial)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center h-[36px] px-4 rounded-full bg-[#18120E] text-white text-[12px] font-semibold hover:bg-[#EA580C] transition-colors"
+                        >
+                          Unduh BSZ PDF Resmi
+                        </a>
                       </div>
                     </div>
 
-                    <DeterministicQrSvg serial={verifiedBszResult.serial} />
+                    <DeterministicQrSvg serial={verifiedApiRecord.serial} />
                   </div>
                 ) : (
                   <div className="mt-6 p-5 rounded-[12px] bg-[#FFF7ED] border border-[#FFEDD5] text-[14px] text-[#C2410C]">
@@ -3400,93 +2963,144 @@ export default function App() {
             )}
 
             {activeOverlayView === 'portal' && (
-              <div className="mt-6">
-                <div className="text-[12px] font-bold uppercase text-[#EA580C]">
-                  Pelacakan Amanah Dana Muzakki
+              <div className="mt-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="text-[12px] font-bold uppercase text-[#EA580C]">
+                      Privasi Muzakki Terjaga · Akses Perseorangan
+                    </div>
+                    <h3 className="font-bebas text-[28px] text-[#18181B] leading-tight mt-1">
+                      Riwayat Zakat Pribadi Anda.
+                    </h3>
+                  </div>
+                  {muzakkiUser && (
+                    <button
+                      type="button"
+                      onClick={handleMuzakkiLogout}
+                      className="h-[34px] px-3.5 rounded-full border border-[#D4D4D8] text-[12px] font-semibold text-[#18181B] hover:border-[#EA580C]"
+                    >
+                      Keluar ({muzakkiUser.name})
+                    </button>
+                  )}
                 </div>
-                <h3 className="font-bebas text-[28px] text-[#18181B] leading-tight mt-1">
-                  Riwayat Zakat & Status Penyaluran.
-                </h3>
 
-                <div className="mt-5 overflow-hidden rounded-[8px] border border-[#E4E4E7]">
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[540px] border-collapse text-left text-[14px]">
-                      <thead>
-                        <tr className="border-b border-[#E4E4E7] bg-[#F8F9FA] text-[12px] font-bold uppercase text-[#52525B]">
-                          <th scope="col" className="py-3 px-4">Nomor Seri BSZ</th>
-                          <th scope="col" className="py-3 px-4">Muzakki & Nominal</th>
-                          <th scope="col" className="py-3 px-4 text-center">Status</th>
-                          <th scope="col" className="py-3 px-4 text-right">Dokumen</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#E4E4E7] tabular-nums">
-                        {bszRecords.map((rec) => (
-                          <tr key={rec.serial} className="hover:bg-[#F8F9FA]">
-                            <td className="py-3.5 px-4">
-                              <div className="font-bebas text-[18px] text-[#18181B]">{rec.serial}</div>
-                              <div className="text-[12px] text-[#71717A]">{rec.date}</div>
-                            </td>
-                            <td className="py-3.5 px-4">
-                              <div className="font-semibold text-[#18181B]">{rec.muzakkiName}</div>
-                              <div className="text-[13px] text-[#52525B]">
-                                {rec.zakatType} · <strong>{formatRupiah(rec.amount)}</strong>
-                              </div>
-                            </td>
-                            <td className="py-3.5 px-4 text-center">
-                              <span
-                                className={`inline-block px-2.5 py-0.5 rounded-[6px] text-[12px] font-bold ${
-                                  rec.status === 'Tersalurkan'
+                {!muzakkiUser && (
+                  <div className="p-5 rounded-[12px] bg-[#F8F9FA] border border-[#E4E4E7] space-y-4">
+                    <p className="text-[14px] text-[#52525B] leading-[1.6]">
+                      Demi privasi finansial, riwayat zakat orang lain <strong>tidak pernah ditampilkan di laman publik</strong>. Masuk dengan akun Muzakki Anda untuk melihat seluruh riwayat pribadi, atau tunaikan zakat di kalkulator agar resi sesi ini muncul otomatis.
+                    </p>
+                    <form onSubmit={handleMuzakkiLogin} className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <input
+                        type="email"
+                        required
+                        value={muzakkiEmail}
+                        onChange={(e) => setMuzakkiEmail(e.target.value)}
+                        placeholder="Email Muzakki"
+                        className="h-[42px] px-3 rounded-[8px] border border-[#D4D4D8] bg-white text-[13px] focus-ring"
+                      />
+                      <input
+                        type="password"
+                        required
+                        value={muzakkiPassword}
+                        onChange={(e) => setMuzakkiPassword(e.target.value)}
+                        placeholder="Kata sandi"
+                        className="h-[42px] px-3 rounded-[8px] border border-[#D4D4D8] bg-white text-[13px] focus-ring"
+                      />
+                      <button
+                        type="submit"
+                        disabled={isLoggingInMuzakki}
+                        className="h-[42px] px-4 rounded-[8px] bg-[#EA580C] text-white text-[13px] font-semibold hover:bg-[#C2410C] disabled:opacity-60"
+                      >
+                        {isLoggingInMuzakki ? 'Masuk...' : 'Masuk Muzakki'}
+                      </button>
+                    </form>
+                    {muzakkiLoginError && (
+                      <p className="text-[13px] font-semibold text-[#C2410C]">{muzakkiLoginError}</p>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMuzakkiEmail('muzakki@lazismupemalang.org');
+                        setMuzakkiPassword('lazismu2026');
+                      }}
+                      className="text-[12px] font-semibold text-[#EA580C] hover:underline"
+                    >
+                      Isi Akun Demo Muzakki (H. Budi Santoso, S.T.)
+                    </button>
+                  </div>
+                )}
+
+                {personalBszRecords.length > 0 ? (
+                  <div className="overflow-hidden rounded-[8px] border border-[#E4E4E7]">
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[540px] border-collapse text-left text-[14px]">
+                        <thead>
+                          <tr className="border-b border-[#E4E4E7] bg-[#F8F9FA] text-[12px] font-bold uppercase text-[#52525B]">
+                            <th scope="col" className="py-3 px-4">Nomor Seri BSZ</th>
+                            <th scope="col" className="py-3 px-4">Jenis & Nominal</th>
+                            <th scope="col" className="py-3 px-4 text-center">Status</th>
+                            <th scope="col" className="py-3 px-4 text-right">Dokumen</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#E4E4E7] tabular-nums">
+                          {personalBszRecords.map((rec) => (
+                            <tr key={rec.serial} className="hover:bg-[#F8F9FA]">
+                              <td className="py-3.5 px-4">
+                                <div className="font-bebas text-[18px] text-[#18181B]">{rec.serial}</div>
+                                <div className="text-[12px] text-[#71717A]">{rec.date}</div>
+                              </td>
+                              <td className="py-3.5 px-4">
+                                <div className="font-semibold text-[#18181B]">{rec.muzakkiName}</div>
+                                <div className="text-[13px] text-[#52525B]">
+                                  {rec.zakatType} · <strong>{formatRupiah(rec.amount)}</strong>
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-4 text-center">
+                                <span
+                                  className={`inline-block px-2.5 py-0.5 rounded-[6px] text-[12px] font-bold ${rec.status === 'Tersalurkan'
                                     ? 'bg-[#FFEDD5] text-[#EA580C]'
                                     : 'bg-[#F4F4F5] text-[#3F3F46]'
-                                }`}
-                              >
-                                {rec.status}
-                              </span>
-                            </td>
-                            <td className="py-3.5 px-4 text-right">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setVerifySerialInput(rec.serial);
-                                  setActiveOverlayView('verify');
-                                }}
-                                className="h-[34px] px-3 rounded-[8px] border border-[#D4D4D8] bg-white text-[13px] font-semibold text-[#18181B] hover:border-[#EA580C]"
-                              >
-                                Lihat BSZ QR
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                                    }`}
+                                >
+                                  {rec.status}
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setVerifySerialInput(rec.serial);
+                                    setActiveOverlayView('verify');
+                                  }}
+                                  className="h-[32px] px-2.5 rounded-[8px] border border-[#D4D4D8] bg-white text-[12px] font-semibold text-[#18181B] hover:border-[#EA580C]"
+                                >
+                                  QR
+                                </button>
+                                <a
+                                  href={backendApi.getBszPdfUrl(rec.serial)}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center h-[32px] px-2.5 rounded-[8px] bg-[#18120E] text-white text-[12px] font-semibold hover:bg-[#EA580C]"
+                                >
+                                  PDF
+                                </a>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="p-5 rounded-[12px] bg-[#F8F9FA] border border-[#E4E4E7] text-[14px] text-[#52525B]">
+                    Belum ada riwayat BSZ pribadi pada sesi ini. Silakan masuk dengan akun Muzakki atau tunaikan zakat melalui kalkulator di halaman utama.
+                  </div>
+                )}
               </div>
             )}
           </div>
         </div>
       )}
-
-      {/* PORTAL ADMIN ZAKAT & AMIL LAPANGAN (TERKUNCI LOGIN) */}
-      <AdminAmilPortal
-        isOpen={adminPortalOpen}
-        onClose={() => setAdminPortalOpen(false)}
-        authUser={authUser}
-        onAuthChange={setAuthUser}
-        districts={districts}
-        pendingMustahik={pendingMustahik}
-        selectedMustahikId={selectedMustahikId}
-        onSelectMustahikId={setSelectedMustahikId}
-        amilNoteInput={amilNoteInput}
-        onChangeAmilNote={setAmilNoteInput}
-        disburseFeedback={disburseFeedback}
-        onConfirmDisbursement={handleConfirmAmilDisbursement}
-        onAddMustahik={(newItem) => setMustahikList((prev) => [newItem, ...prev])}
-        weights={weights}
-        onChangeWeights={setWeights}
-        onToast={triggerToast}
-        formatRupiah={formatRupiah}
-      />
     </div>
   );
 }

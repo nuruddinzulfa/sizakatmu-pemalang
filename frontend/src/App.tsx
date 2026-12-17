@@ -2357,23 +2357,6 @@ export default function App() {
                 </div>
               ))}
             </div>
-
-            {/* Catatan Etika Privasi & Tautan ke Halaman Admin */}
-            <div className="mt-7 pt-6 border-t border-[#E4E4E7] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <p className="text-[14px] text-[#3F3F46] leading-[1.6] max-w-2xl">
-                <strong className="text-[#18181B]">Mengapa daftar nama & urutan mustahik tidak ditampilkan di sini?</strong>{' '}
-                Untuk menjaga martabat penerima manfaat dan mencegah dampak sosial negatif, data lengkap mustahik beserta skala prioritas SPK SAW hanya dapat diakses petugas melalui <strong>Halaman Admin</strong>.
-              </p>
-              <button
-                type="button"
-                onClick={() => navigate('/admin')}
-                className="btn-directional shrink-0 h-[44px] px-5 rounded-full bg-[#18120E] text-white text-[13px] font-semibold inline-flex items-center gap-2 focus-ring"
-                style={{ '--fill-hover': '#EA580C' } as React.CSSProperties}
-              >
-                <span>Buka Halaman Admin & SPK SAW</span>
-                <IconArrowRight className="w-4 h-4" />
-              </button>
-            </div>
           </div>
         </div>
       </section>
@@ -2473,33 +2456,6 @@ export default function App() {
                   </button>
                 );
               })}
-            </div>
-          </div>
-
-          {/* Panel Terkunci untuk Petugas Amil & Admin (Tidak bisa diklik publik) */}
-          <div className="mt-8 rounded-[14px] bg-[#F8F9FA] border border-[#E4E4E7] p-6 sm:p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div className="space-y-1.5 max-w-2xl">
-              <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#EA580C]">
-                Akses Terproteksi · Khusus Petugas Lazismu Pemalang
-              </span>
-              <h3 className="text-[20px] sm:text-[22px] font-bold text-[#18181B]">
-                Kelola Data Mustahik & Konfirmasi Serah Terima Amil
-              </h3>
-              <p className="text-[15px] text-[#52525B] leading-[1.55]">
-                Demi keamanan dan akuntabilitas dana zakat, penambahan calon mustahik, penyimpanan bobot permanen SAW, dan konfirmasi serah terima lapangan hanya dapat dilakukan melalui <strong>Portal Admin & Amil</strong> yang terkunci login.
-              </p>
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={() => navigate('/admin')}
-                className="btn-directional h-[46px] px-6 rounded-full bg-[#18120E] text-white text-[14px] font-semibold inline-flex items-center justify-center gap-2 focus-ring"
-                style={{ '--fill-hover': '#EA580C' } as React.CSSProperties}
-              >
-                <span>{adminUser ? 'Buka Halaman Admin & Dokumentasi' : 'Masuk Halaman Admin'}</span>
-                <IconArrowRight className="w-4 h-4" />
-              </button>
             </div>
           </div>
         </div>

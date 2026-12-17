@@ -38,16 +38,7 @@ class TransparencyController extends Controller
             $category = 'Effective';
         }
 
-        $maxDistrictDisbursed = max(
-            1,
-            $districts->max(function (District $d) {
-                return (int) $d->mustahiks->flatMap->distributions
-                    ->where('status', 'distributed')
-                    ->sum('amount');
-            })
-        );
-
-        $districtPayloads = $districts->map(function (District $d) use ($maxDistrictDisbursed) {
+        $districtPayloads = $districts->map(function (District $d) {
             $paidTx = $d->zakatTransactions->where('payment_status', 'paid');
             $collectedAmount = (int) $paidTx->sum('amount');
             $muzakkiCount = (int) $paidTx->count();
@@ -65,10 +56,10 @@ class TransparencyController extends Controller
                 ->values()
                 ->implode(' · ');
 
-            // Allocation bar percentage reflects real disbursed proportion cleanly (minimum 12% if ready mustahik exist)
-            $allocationShare = $disbursedAmount > 0
-                ? min(100, max(18, (int) round(($disbursedAmount / $maxDistrictDisbursed) * 100)))
-                : ($readyCount > 0 ? 12 : 0);
+            // Exact real-time disbursement completion ratio per district (distributed / registered mustahik)
+            $allocationShare = $mustahikCount > 0
+                ? (int) round(($distributedCount / $mustahikCount) * 100)
+                : 0;
 
             return [
                 'id' => $d->slug,

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   type ApiBszRecord,
+  type MonthlyZakat,
   type ApiDistrictItem,
   type ApiPublicDistribution,
   type ApiStoryItem,
@@ -9,30 +10,30 @@ import {
   backendApi,
   getAdminToken,
   getMuzakkiToken,
-} from './lib/api';
+} from "./lib/api";
 import {
   DISTRIBUTION_MOMENTS,
   INITIAL_BSZ_RECORDS,
   INITIAL_DISTRICTS,
   INITIAL_SUB_REGIONS,
-} from './data/fallbackData';
-import { usePathnameRouter, usePrefersReducedMotion } from './hooks/useMotion';
-import { DynamicIslandNav } from './components/landing/DynamicIslandNav';
-import { FooterSection } from './components/landing/FooterSection';
-import { HeroSection } from './components/landing/HeroSection';
-import { LandingModals } from './components/landing/LandingModals';
-import { PemalangSummarySection } from './components/landing/PemalangSummarySection';
-import { PenghimpunanSection } from './components/landing/PenghimpunanSection';
-import { PenyaluranSection } from './components/landing/PenyaluranSection';
-import { SawNarrativeSection } from './components/landing/SawNarrativeSection';
-import { AdminDashboardPage } from './pages/AdminDashboardPage';
-import { PemalangDistrictsPage } from './pages/PemalangDistrictsPage';
+} from "./data/fallbackData";
+import { usePathnameRouter, usePrefersReducedMotion } from "./hooks/useMotion";
+import { DynamicIslandNav } from "./components/landing/DynamicIslandNav";
+import { FooterSection } from "./components/landing/FooterSection";
+import { HeroSection } from "./components/landing/HeroSection";
+import { LandingModals } from "./components/landing/LandingModals";
+import { PemalangSummarySection } from "./components/landing/PemalangSummarySection";
+import { PenghimpunanSection } from "./components/landing/PenghimpunanSection";
+import { PenyaluranSection } from "./components/landing/PenyaluranSection";
+import { SawNarrativeSection } from "./components/landing/SawNarrativeSection";
+import { AdminDashboardPage } from "./pages/AdminDashboardPage";
+import { PemalangDistrictsPage } from "./pages/PemalangDistrictsPage";
 
 const SECTION_META = [
-  { id: 'penghimpunan', num: '01', label: 'Penghimpunan' },
-  { id: 'prioritas-saw', num: '02', label: 'Alur SPK SAW' },
-  { id: 'penyaluran', num: '03', label: 'Dokumentasi' },
-  { id: 'pemalang', num: '04', label: 'Pemalang' },
+  { id: "penghimpunan", num: "01", label: "Penghimpunan" },
+  { id: "prioritas-saw", num: "02", label: "Alur SPK SAW" },
+  { id: "penyaluran", num: "03", label: "Dokumentasi" },
+  { id: "pemalang", num: "04", label: "Pemalang" },
 ];
 
 export default function App() {
@@ -43,25 +44,38 @@ export default function App() {
   const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   const [showStickyRail, setShowStickyRail] = useState(false);
-  const [activeSectionId, setActiveSectionId] = useState('penghimpunan');
+  const [activeSectionId, setActiveSectionId] = useState("penghimpunan");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeOverlayView, setActiveOverlayView] = useState<'verify' | 'portal' | null>(null);
-  const [selectedMomentModal, setSelectedMomentModal] = useState<ApiStoryItem | null>(null);
+  const [activeOverlayView, setActiveOverlayView] = useState<
+    "verify" | "portal" | null
+  >(null);
+  const [selectedMomentModal, setSelectedMomentModal] =
+    useState<ApiStoryItem | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const [adminUser, setAdminUser] = useState<AuthUser | null>(null);
   const [muzakkiUser, setMuzakkiUser] = useState<AuthUser | null>(null);
-  const [verifySerialInput, setVerifySerialInput] = useState('BSZ-PML-2026-00142');
-  const [verifiedApiRecord, setVerifiedApiRecord] = useState<ApiBszRecord | null>(null);
+  const [verifySerialInput, setVerifySerialInput] =
+    useState("BSZ-PML-2026-00142");
+  const [verifiedApiRecord, setVerifiedApiRecord] =
+    useState<ApiBszRecord | null>(null);
   const [isVerifyingBsz, setIsVerifyingBsz] = useState(false);
 
   // Scoped strictly to the current browser session or authenticated Muzakki account.
-  const [sessionBszRecords, setSessionBszRecords] = useState<ApiBszRecord[]>([]);
-  const [accountBszRecords, setAccountBszRecords] = useState<ApiBszRecord[]>([]);
+  const [sessionBszRecords, setSessionBszRecords] = useState<ApiBszRecord[]>(
+    [],
+  );
+  const [accountBszRecords, setAccountBszRecords] = useState<ApiBszRecord[]>(
+    [],
+  );
 
-  const [districts, setDistricts] = useState<ApiDistrictItem[]>(INITIAL_DISTRICTS);
-  const [subRegions, setSubRegions] = useState<ApiSubRegionSummary[]>(INITIAL_SUB_REGIONS);
-  const [recentDistributions, setRecentDistributions] = useState<ApiPublicDistribution[]>([]);
+  const [districts, setDistricts] =
+    useState<ApiDistrictItem[]>(INITIAL_DISTRICTS);
+  const [subRegions, setSubRegions] =
+    useState<ApiSubRegionSummary[]>(INITIAL_SUB_REGIONS);
+  const [recentDistributions, setRecentDistributions] = useState<
+    ApiPublicDistribution[]
+  >([]);
   const [serverAcr, setServerAcr] = useState<{
     totalCollected: number;
     totalDisbursed: number;
@@ -90,32 +104,38 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         setActiveOverlayView(null);
         setSelectedMomentModal(null);
         setMobileMenuOpen(false);
       }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
   // Mutates transform refs directly in rAF to avoid React re-renders on every scroll frame.
   useEffect(() => {
-    if (pathname !== '/') return;
+    if (pathname !== "/") return;
     let ticking = false;
     let lastSticky = false;
-    let lastSection = 'penghimpunan';
+    let lastSection = "penghimpunan";
 
     const updateScrollState = () => {
       const y = window.scrollY || 0;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progressRatio = docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0;
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const progressRatio =
+        docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0;
 
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${progressRatio})`;
       }
-      if (heroImgRef.current && !reducedMotion && y < window.innerHeight * 1.2) {
+      if (
+        heroImgRef.current &&
+        !reducedMotion &&
+        y < window.innerHeight * 1.2
+      ) {
         const parallaxY = Math.min(88, Math.round(y * 0.14));
         heroImgRef.current.style.transform = `translate3d(0, ${parallaxY}px, 0) scale(1.06)`;
       }
@@ -148,38 +168,84 @@ export default function App() {
     };
 
     updateScrollState();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
   }, [reducedMotion, pathname]);
 
+  const [monthly, setMonthly] = useState<MonthlyZakat[]>();
+  const [summaryStatus, setSummaryStatus] = useState<
+    "loading" | "ready" | "error"
+  >("loading");
+  const requestId = useRef(0);
+
+  const pendingTransparency = useRef(false);
+  const syncTransparency = useCallback(async () => {
+    pendingTransparency.current = true;
+    const id = ++requestId.current;
+    const response = await backendApi.getTransparency();
+    if (id !== requestId.current) return;
+    pendingTransparency.current = false;
+    const data = response?.data;
+    const regions = data?.subRegions;
+    if (
+      !data?.acr ||
+      !Array.isArray(regions) ||
+      ![data.acr.totalCollected, data.acr.totalDisbursed, data.acr.ratio].every(
+        Number.isFinite,
+      ) ||
+      regions.some(
+        (r) => !Number.isFinite(r.disbursedAmount) || r.disbursedAmount < 0,
+      ) ||
+      regions.reduce((sum, r) => sum + r.disbursedAmount, 0) !==
+        data.acr.totalDisbursed
+    ) {
+      setSummaryStatus("error");
+      return;
+    }
+
+    if (data.districts?.length) setDistricts(data.districts);
+    setMonthly(data.monthly);
+    setSubRegions(regions);
+    setRecentDistributions(data.recentDistributions ?? []);
+    setServerAcr({
+      ...data.acr,
+      totalDistributedMustahik:
+        data.acr.totalDistributedMustahik ??
+        regions.reduce((sum, r) => sum + r.distributedCount, 0),
+    });
+    setSummaryStatus("ready");
+  }, []);
+
   const syncPublicData = useCallback(async () => {
     setIsRefreshingPublic(true);
-    const [transparencyRes, storiesRes] = await Promise.all([
-      backendApi.getTransparency(),
-      backendApi.getStories(),
-    ]);
-    if (transparencyRes?.data) {
-      if (transparencyRes.data.districts?.length) setDistricts(transparencyRes.data.districts);
-      if (transparencyRes.data.subRegions?.length) setSubRegions(transparencyRes.data.subRegions);
-      if (transparencyRes.data.recentDistributions) {
-        setRecentDistributions(transparencyRes.data.recentDistributions);
-      }
-      if (transparencyRes.data.acr) {
-        setServerAcr({
-          ...transparencyRes.data.acr,
-          totalDistributedMustahik:
-            transparencyRes.data.acr.totalDistributedMustahik ??
-            transparencyRes.data.acr.totalMustahik,
-        });
-      }
+    try {
+      const [, storiesRes] = await Promise.all([
+        syncTransparency(),
+        backendApi.getStories(),
+      ]);
+      if (storiesRes?.data?.length) setStories(storiesRes.data);
+    } finally {
+      setIsRefreshingPublic(false);
     }
-    if (storiesRes?.data?.length) setStories(storiesRes.data);
-    setIsRefreshingPublic(false);
-  }, []);
+  }, [syncTransparency]);
+
+  useEffect(() => {
+    if (pathname !== "/") return;
+    const refresh = () => {
+      if (!document.hidden && !pendingTransparency.current)
+        void syncTransparency();
+    };
+    const timer = window.setInterval(refresh, 15000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [pathname, syncTransparency]);
 
   useEffect(() => {
     let active = true;
@@ -188,7 +254,11 @@ export default function App() {
       if (!active) return;
       if (getAdminToken()) {
         const me = await backendApi.meAdmin();
-        if (active && me?.data && (me.data.role === 'admin' || me.data.role === 'amil')) {
+        if (
+          active &&
+          me?.data &&
+          (me.data.role === "admin" || me.data.role === "amil")
+        ) {
           setAdminUser(me.data);
         }
       }
@@ -208,7 +278,7 @@ export default function App() {
   }, [syncPublicData]);
 
   useEffect(() => {
-    if (activeOverlayView !== 'verify') return;
+    if (activeOverlayView !== "verify") return;
     const clean = verifySerialInput.trim();
     if (!clean) {
       setVerifiedApiRecord(null);
@@ -223,9 +293,11 @@ export default function App() {
         setVerifiedApiRecord(res.data);
       } else {
         const localMatch =
-          [...sessionBszRecords, ...accountBszRecords, ...INITIAL_BSZ_RECORDS].find(
-            (r) => r.serial.toUpperCase() === clean.toUpperCase()
-          ) || null;
+          [
+            ...sessionBszRecords,
+            ...accountBszRecords,
+            ...INITIAL_BSZ_RECORDS,
+          ].find((r) => r.serial.toUpperCase() === clean.toUpperCase()) || null;
         setVerifiedApiRecord(localMatch);
       }
       setIsVerifyingBsz(false);
@@ -235,10 +307,16 @@ export default function App() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [activeOverlayView, verifySerialInput, sessionBszRecords, accountBszRecords]);
+  }, [
+    activeOverlayView,
+    verifySerialInput,
+    sessionBszRecords,
+    accountBszRecords,
+  ]);
 
   useEffect(() => {
-    if (featuredStoryIdx >= stories.length && stories.length > 0) setFeaturedStoryIdx(0);
+    if (featuredStoryIdx >= stories.length && stories.length > 0)
+      setFeaturedStoryIdx(0);
   }, [stories.length, featuredStoryIdx]);
 
   const personalBszRecords = useMemo(() => {
@@ -251,13 +329,26 @@ export default function App() {
 
   const acrMetrics = useMemo(() => {
     if (serverAcr) return serverAcr;
-    const totalDisbursed = districts.reduce((sum, d) => sum + d.disbursedAmount, 0);
-    const totalMustahik = districts.reduce((sum, d) => sum + d.mustahikCount, 0);
+    const totalDisbursed = districts.reduce(
+      (sum, d) => sum + d.disbursedAmount,
+      0,
+    );
+    const totalMustahik = districts.reduce(
+      (sum, d) => sum + d.mustahikCount,
+      0,
+    );
     const totalMuzakki = districts.reduce((sum, d) => sum + d.muzakkiCount, 0);
     const fallbackCollected = Math.max(totalDisbursed, 20500000);
-    const ratio = Math.min(100, Math.round((totalDisbursed / fallbackCollected) * 1000) / 10);
+    const ratio = Math.min(
+      100,
+      Math.round((totalDisbursed / fallbackCollected) * 1000) / 10,
+    );
     const category =
-      ratio < 70 ? 'Below Optimal' : ratio < 85 ? 'Effective' : 'Highly Effective (ZCP Standard)';
+      ratio < 70
+        ? "Below Optimal"
+        : ratio < 85
+          ? "Effective"
+          : "Highly Effective (ZCP Standard)";
     return {
       totalCollected: fallbackCollected,
       totalDisbursed,
@@ -284,7 +375,7 @@ export default function App() {
     </div>
   ) : null;
 
-  if (pathname.startsWith('/pemalang')) {
+  if (pathname.startsWith("/pemalang")) {
     return (
       <>
         <PemalangDistrictsPage
@@ -301,7 +392,7 @@ export default function App() {
     );
   }
 
-  if (pathname.startsWith('/admin')) {
+  if (pathname.startsWith("/admin")) {
     return (
       <>
         <AdminDashboardPage
@@ -318,7 +409,8 @@ export default function App() {
     );
   }
 
-  const featuredMoment = stories[featuredStoryIdx] || stories[0] || DISTRIBUTION_MOMENTS[0];
+  const featuredMoment =
+    stories[featuredStoryIdx] || stories[0] || DISTRIBUTION_MOMENTS[0];
   const activeChapterMeta =
     SECTION_META.find((c) => c.id === activeSectionId) || SECTION_META[0];
 
@@ -334,7 +426,7 @@ export default function App() {
         acrRatio={acrMetrics.ratio}
         personalBszCount={personalBszRecords.length}
         progressBarRef={progressBarRef}
-        onOpenPortal={() => setActiveOverlayView('portal')}
+        onOpenPortal={() => setActiveOverlayView("portal")}
       />
 
       <HeroSection
@@ -360,7 +452,7 @@ export default function App() {
         onSyncPublicData={syncPublicData}
         onOpenVerify={(serial) => {
           setVerifySerialInput(serial);
-          setActiveOverlayView('verify');
+          setActiveOverlayView("verify");
         }}
         onCopySerial={handleCopySerial}
         onToast={triggerToast}
@@ -377,6 +469,8 @@ export default function App() {
       />
 
       <PemalangSummarySection
+        monthly={monthly}
+        status={summaryStatus}
         acrMetrics={acrMetrics}
         subRegions={subRegions}
         onNavigate={navigate}
@@ -387,7 +481,7 @@ export default function App() {
         onChangeVerifySerial={setVerifySerialInput}
         onOpenOverlay={(view) => setActiveOverlayView(view)}
         onNavigate={navigate}
-        onScrollToTop={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        onScrollToTop={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       />
 
       {toastEl}

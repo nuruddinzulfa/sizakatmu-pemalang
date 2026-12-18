@@ -123,6 +123,12 @@ export interface ApiPublicDistribution {
   distributedAt: string;
 }
 
+export interface MonthlyZakat {
+  period: string;
+  collected: number;
+  disbursed: number;
+}
+
 export interface ApiTransparencyResponse {
   status: string;
   data: {
@@ -135,6 +141,7 @@ export interface ApiTransparencyResponse {
       ratio: number;
       category: string;
     };
+    monthly?: MonthlyZakat[];
     subRegions?: ApiSubRegionSummary[];
     districts: ApiDistrictItem[];
     recentDistributions?: ApiPublicDistribution[];

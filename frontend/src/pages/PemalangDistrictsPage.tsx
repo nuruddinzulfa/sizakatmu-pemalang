@@ -4,6 +4,8 @@ import type {
   ApiPublicDistribution,
   ApiSubRegionSummary,
 } from '../lib/api';
+import { formatNumber, formatRupiah, handleSpotlightMove } from '../lib/formatters';
+import { PemalangDistrictDetail } from '../components/pemalang/PemalangDistrictDetail';
 
 interface PemalangDistrictsPageProps {
   districts: ApiDistrictItem[];
@@ -21,17 +23,7 @@ interface PemalangDistrictsPageProps {
   isRefreshing: boolean;
   onRefresh: () => void;
   onNavigate: (path: string) => void;
-  formatRupiah: (val: number) => string;
-  formatNumber: (val: number) => string;
 }
-
-const handleSpotlightMove = (e: React.PointerEvent<HTMLElement>) => {
-  const rect = e.currentTarget.getBoundingClientRect();
-  const x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100;
-  const y = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 100;
-  e.currentTarget.style.setProperty('--mx', `${x.toFixed(1)}%`);
-  e.currentTarget.style.setProperty('--my', `${y.toFixed(1)}%`);
-};
 
 export const PemalangDistrictsPage: React.FC<PemalangDistrictsPageProps> = ({
   districts,
@@ -41,8 +33,6 @@ export const PemalangDistrictsPage: React.FC<PemalangDistrictsPageProps> = ({
   isRefreshing,
   onRefresh,
   onNavigate,
-  formatRupiah,
-  formatNumber,
 }) => {
   const [subRegionFilter, setSubRegionFilter] = useState<'Semua' | 'Timur' | 'Tengah' | 'Selatan'>('Semua');
   const [selectedDistrictId, setSelectedDistrictId] = useState<string>(districts[0]?.id || 'belik');
@@ -71,11 +61,7 @@ export const PemalangDistrictsPage: React.FC<PemalangDistrictsPageProps> = ({
     const el = trackRef.current;
     if (!el) return;
     const maxScroll = el.scrollWidth - el.clientWidth;
-    if (maxScroll <= 0) {
-      setTrackScrollPct(0);
-      return;
-    }
-    setTrackScrollPct(Math.round((el.scrollLeft / maxScroll) * 100));
+    setTrackScrollPct(maxScroll > 0 ? Math.round((el.scrollLeft / maxScroll) * 100) : 0);
   };
 
   const nudgeTrack = (dir: -1 | 1) => {
@@ -84,7 +70,6 @@ export const PemalangDistrictsPage: React.FC<PemalangDistrictsPageProps> = ({
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-[#18181B] font-figtree">
-      {/* Top Bar */}
       <header className="sticky top-0 z-30 bg-white/95 border-b border-[#E4E4E7] backdrop-blur-md">
         <div className="px-[var(--gutter)] h-[68px] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -126,7 +111,6 @@ export const PemalangDistrictsPage: React.FC<PemalangDistrictsPageProps> = ({
       </header>
 
       <main className="px-[var(--gutter)] py-10 sm:py-14 space-y-10">
-        {/* Title & Live Sync Notice */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#E4E4E7]">
           <div className="max-w-3xl space-y-3">
             <div className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#EA580C]">
@@ -136,16 +120,20 @@ export const PemalangDistrictsPage: React.FC<PemalangDistrictsPageProps> = ({
               Rincian Pembagian Zakat 14 Kecamatan Pemalang.
             </h1>
             <p className="text-[16px] text-[#52525B] leading-[1.6] max-w-[60ch]">
-              Seluruh angka di halaman ini dihitung otomatis langsung dari transaksi penghimpunan, data mustahik, dan konfirmasi penyaluran amil lapangan di basis data Lazismu Kabupaten Pemalang. Identitas pribadi mustahik tetap dirahasiakan untuk menjaga marwah penerima manfaat.
+              Seluruh angka di halaman ini dihitung otomatis langsung dari transaksi penghimpunan,
+              data mustahik, dan konfirmasi penyaluran amil lapangan di basis data Lazismu Kabupaten
+              Pemalang. Identitas pribadi mustahik tetap dirahasiakan untuk menjaga marwah penerima
+              manfaat.
             </p>
           </div>
 
           <div className="rounded-[12px] bg-[#FFF7ED] border border-[#FDBA74] px-4 py-3 text-[13px] text-[#9A3412] max-w-sm">
-            <strong>Sinkron Penuh CRUD:</strong> Setiap zakat baru, penambahan/penghapusan mustahik, atau konfirmasi/pembatalan penyaluran dari halaman Admin langsung memperbarui angka kecamatan & ACR di sini.
+            <strong>Sinkron Penuh CRUD:</strong> Setiap zakat baru, penambahan/penghapusan mustahik,
+            atau konfirmasi/pembatalan penyaluran dari halaman Admin langsung memperbarui angka
+            kecamatan & ACR di sini.
           </div>
         </div>
 
-        {/* 4 Spotlight Bento ACR Metrics */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div
             onPointerMove={handleSpotlightMove}
@@ -173,7 +161,8 @@ export const PemalangDistrictsPage: React.FC<PemalangDistrictsPageProps> = ({
               {formatRupiah(acrMetrics.totalDisbursed)}
             </div>
             <div className="text-[13px] text-[#52525B] mt-1">
-              {formatNumber(acrMetrics.totalDistributedMustahik)} tersalurkan dari {formatNumber(acrMetrics.totalMustahik)} terdaftar
+              {formatNumber(acrMetrics.totalDistributedMustahik)} tersalurkan dari{' '}
+              {formatNumber(acrMetrics.totalMustahik)} terdaftar
             </div>
           </div>
 
@@ -187,9 +176,7 @@ export const PemalangDistrictsPage: React.FC<PemalangDistrictsPageProps> = ({
             <div className="font-bebas text-[38px] text-[#EA580C] leading-none mt-1.5 tabular-nums">
               {acrMetrics.ratio.toFixed(1)}%
             </div>
-            <div className="text-[13px] font-semibold text-[#18181B] mt-1">
-              {acrMetrics.category}
-            </div>
+            <div className="text-[13px] font-semibold text-[#18181B] mt-1">{acrMetrics.category}</div>
           </div>
 
           <div
@@ -212,7 +199,6 @@ export const PemalangDistrictsPage: React.FC<PemalangDistrictsPageProps> = ({
           </div>
         </div>
 
-        {/* 3 Cultural Sub-Regions Summary */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {subRegions.map((region) => (
             <button
@@ -247,7 +233,6 @@ export const PemalangDistrictsPage: React.FC<PemalangDistrictsPageProps> = ({
           ))}
         </div>
 
-        {/* Filter Bar + Horizontal Track */}
         <section aria-label="Papan Interaktif 14 Kecamatan">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
             <div role="tablist" className="flex flex-wrap gap-2">
@@ -342,7 +327,11 @@ export const PemalangDistrictsPage: React.FC<PemalangDistrictsPageProps> = ({
                   </div>
 
                   <div className="font-bebas text-[20px] leading-tight">{dist.name}</div>
-                  <div className={`text-[12px] mt-0.5 tabular-nums ${isSelected ? 'text-white/75' : 'text-[#52525B]'}`}>
+                  <div
+                    className={`text-[12px] mt-0.5 tabular-nums ${
+                      isSelected ? 'text-white/75' : 'text-[#52525B]'
+                    }`}
+                  >
                     {dist.subRegion} · {dist.mustahikCount} mustahik
                   </div>
                 </button>
@@ -350,103 +339,22 @@ export const PemalangDistrictsPage: React.FC<PemalangDistrictsPageProps> = ({
             })}
           </div>
 
-          {/* Detail Kecamatan Terpilih */}
           {activeDistrict && (
-            <div
-              key={activeDistrict.id}
-              onPointerMove={handleSpotlightMove}
-              className="spotlight-card modal-morph-in mt-6 rounded-[14px] bg-white border border-[#E4E4E7] p-6 sm:p-7"
-            >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-6 border-b border-[#E4E4E7]">
-                <div className="lg:col-span-6">
-                  <div className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#EA580C]">
-                    Sub-Wilayah {activeDistrict.subRegion} · Kabupaten Pemalang
-                  </div>
-                  <h2 className="font-bebas text-[36px] sm:text-[44px] text-[#18181B] leading-none mt-1.5">
-                    Kecamatan {activeDistrict.name}.
-                  </h2>
-                </div>
-                <div className="lg:col-span-6">
-                  <div className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#52525B]">
-                    Program Unggulan & Sebaran 8 Ashnaf
-                  </div>
-                  <p className="text-[17px] font-semibold text-[#18181B] mt-1">
-                    {activeDistrict.leadProgram}
-                  </p>
-                  <p className="text-[14px] text-[#52525B] mt-1">
-                    Sebaran Ashnaf: {activeDistrict.ashnafBreakdown}
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-6 grid grid-cols-2 lg:grid-cols-4 gap-6">
-                <div>
-                  <div className="text-[12px] font-semibold text-[#52525B]">Dana Tersalurkan</div>
-                  <div className="font-bebas text-[30px] text-[#EA580C] leading-none mt-1.5 tabular-nums">
-                    {formatRupiah(activeDistrict.disbursedAmount)}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[12px] font-semibold text-[#52525B]">Zakat Terhimpun di Kec.</div>
-                  <div className="font-bebas text-[30px] text-[#18181B] leading-none mt-1.5 tabular-nums">
-                    {formatRupiah(activeDistrict.collectedAmount ?? 0)}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[12px] font-semibold text-[#52525B]">Mustahik Tersalurkan / Siap Salur</div>
-                  <div className="font-bebas text-[30px] text-[#18181B] leading-none mt-1.5 tabular-nums">
-                    {activeDistrict.distributedCount ?? 0} / {activeDistrict.readyCount ?? 0}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[12px] font-semibold text-[#52525B]">Transaksi Muzakki</div>
-                  <div className="font-bebas text-[30px] text-[#18181B] leading-none mt-1.5 tabular-nums">
-                    {activeDistrict.muzakkiCount} Transaksi
-                  </div>
-                </div>
-              </div>
-
-              {activeDistrictDistributions.length > 0 && (
-                <div className="mt-6 pt-5 border-t border-[#E4E4E7]">
-                  <div className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#52525B] mb-3">
-                    Catatan Penyaluran Terverifikasi di Kec. {activeDistrict.name} (Anonim)
-                  </div>
-                  <div className="space-y-2">
-                    {activeDistrictDistributions.map((item) => (
-                      <div
-                        key={item.id}
-                        className="p-3.5 rounded-[10px] bg-[#F8F9FA] border border-[#E4E4E7] flex flex-wrap items-center justify-between gap-3 text-[14px]"
-                      >
-                        <div>
-                          <span className="inline-block px-2 py-0.5 rounded-[6px] bg-[#FFEDD5] text-[#C2410C] text-[12px] font-bold mr-2">
-                            Ashnaf {item.ashnaf}
-                          </span>
-                          <span className="text-[#18181B] font-medium">{item.fieldNote}</span>
-                        </div>
-                        <div className="text-right tabular-nums">
-                          <span className="font-bold text-[#EA580C]">{formatRupiah(item.amount)}</span>
-                          <span className="text-[12px] text-[#71717A] ml-2">{item.distributedAt}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+            <PemalangDistrictDetail
+              district={activeDistrict}
+              distributions={activeDistrictDistributions}
+            />
           )}
         </section>
 
-        {/* Full 14-District Auditable Summary Table */}
         <section className="rounded-[14px] bg-white border border-[#E4E4E7] overflow-hidden">
-          <div className="px-6 py-4 border-b border-[#E4E4E7] flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-bebas text-[26px] text-[#18181B] leading-none">
-                Tabel Rincian 14 Kecamatan Kabupaten Pemalang
-              </h2>
-              <p className="text-[13px] text-[#52525B] mt-1">
-                Klik baris kecamatan mana pun untuk melihat detail penyaluran di atas.
-              </p>
-            </div>
+          <div className="px-6 py-4 border-b border-[#E4E4E7]">
+            <h2 className="font-bebas text-[26px] text-[#18181B] leading-none">
+              Tabel Rincian 14 Kecamatan Kabupaten Pemalang
+            </h2>
+            <p className="text-[13px] text-[#52525B] mt-1">
+              Klik baris kecamatan mana pun untuk melihat detail penyaluran di atas.
+            </p>
           </div>
 
           <div className="overflow-x-auto">
@@ -486,9 +394,7 @@ export const PemalangDistrictsPage: React.FC<PemalangDistrictsPageProps> = ({
                         {dist.readyCount ?? 0} Antre
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-[13px] text-[#52525B]">
-                      {dist.ashnafBreakdown}
-                    </td>
+                    <td className="py-3.5 px-4 text-[13px] text-[#52525B]">{dist.ashnafBreakdown}</td>
                   </tr>
                 ))}
               </tbody>

@@ -25,7 +25,7 @@ export const setAdminToken = (token: string | null) => {
     if (token) window.localStorage.setItem(ADMIN_TOKEN_KEY, token);
     else window.localStorage.removeItem(ADMIN_TOKEN_KEY);
   } catch {
-    // ignore storage errors
+    // Storage access can throw in restricted or private browser modes.
   }
 };
 
@@ -42,7 +42,7 @@ export const setMuzakkiToken = (token: string | null) => {
     if (token) window.localStorage.setItem(MUZAKKI_TOKEN_KEY, token);
     else window.localStorage.removeItem(MUZAKKI_TOKEN_KEY);
   } catch {
-    // ignore storage errors
+    // Storage access can throw in restricted or private browser modes.
   }
 };
 
@@ -211,7 +211,6 @@ export interface ApiBszRecord {
 }
 
 export const backendApi = {
-  // Auth
   loginAdmin: (email: string, password: string) =>
     apiFetch<{ status: string; data: { token: string; user: AuthUser } }>('/auth/login', {
       method: 'POST',
@@ -231,7 +230,6 @@ export const backendApi = {
   logoutMuzakki: () =>
     apiFetch<{ status: string }>('/auth/logout', { method: 'POST', authScope: 'muzakki' }),
 
-  // Public transparency & stories
   getTransparency: () => apiFetch<ApiTransparencyResponse>('/transparency/summary'),
   getStories: () => apiFetch<{ status: string; data: ApiStoryItem[] }>('/stories'),
   verifyBsz: (serial: string) =>
@@ -240,7 +238,6 @@ export const backendApi = {
     ),
   getBszPdfUrl: (serial: string) => `${API_BASE_URL}/bsz/${encodeURIComponent(serial)}/pdf`,
 
-  // Muzakki checkout & personal history
   checkoutZakat: (payload: {
     muzakki_name: string;
     district_slug: string;
@@ -259,7 +256,6 @@ export const backendApi = {
       authScope: 'muzakki',
     }),
 
-  // Admin & Amil protected SPK SAW + Mustahik CRUD
   getSpkEvaluate: (weights?: { c1: number; c2: number; c3: number; c4: number; c5: number }) => {
     const qs = weights
       ? `?c1=${weights.c1}&c2=${weights.c2}&c3=${weights.c3}&c4=${weights.c4}&c5=${weights.c5}`
@@ -328,7 +324,6 @@ export const backendApi = {
       }
     ),
 
-  // Admin & Amil Distributions
   getDistributions: () =>
     apiFetch<{ status: string; data: ApiAdminDistribution[] }>('/distributions', {
       authScope: 'admin',
@@ -345,7 +340,7 @@ export const backendApi = {
       authScope: 'admin',
     }),
 
-  // Admin & Amil Stories CRUD (supports multipart photo upload)
+  // Uses POST for multipart update because PHP does not parse files on native PUT.
   createStory: (formData: FormData) =>
     apiFetch<{ status: string; message: string; data: ApiStoryItem }>('/stories', {
       method: 'POST',

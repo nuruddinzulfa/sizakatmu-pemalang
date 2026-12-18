@@ -1,8 +1,8 @@
-import React from 'react';
-import type { AuthUser } from '../../lib/api';
-import { SubtleShaderCanvas } from '../SubtleShaderCanvas';
-import { LazismuPemalangLogo } from '../ui/CommonUi';
-import { IconArrowRight, IconClose, IconMenu } from '../ui/Icons';
+import React from "react";
+import type { AuthUser } from "../../lib/api";
+import { SubtleShaderCanvas } from "../SubtleShaderCanvas";
+import { LazismuPemalangLogo } from "../ui/CommonUi";
+import { IconArrowRight, IconClose, IconMenu } from "../ui/Icons";
 
 interface HeroSectionProps {
   heroRevealed: boolean;
@@ -15,7 +15,7 @@ interface HeroSectionProps {
   personalBszCount: number;
   acrRatio: number;
   onNavigate: (path: string) => void;
-  onOpenOverlay: (view: 'verify' | 'portal') => void;
+  onOpenOverlay: (view: "verify" | "portal") => void;
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
@@ -32,12 +32,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onOpenOverlay,
 }) => {
   const marqueeItems = [
-    { text: '14 Kecamatan Kabupaten Pemalang', href: '#pemalang' },
-    { text: `ACR Real-Time ${acrRatio.toFixed(1)}%`, href: '#pemalang' },
-    { text: 'SPK SAW 5 Kriteria Transparan', href: '#prioritas-saw' },
-    { text: 'BSZ QR Terverifikasi Instan', href: '#penghimpunan' },
-    { text: '8 Golongan Ashnaf Tersalur', href: '#penyaluran' },
-    { text: 'Sub Timur · Tengah · Selatan', href: '#pemalang' },
+    { text: "14 Kecamatan Kabupaten Pemalang", href: "#pemalang" },
+    { text: `ACR Real-Time ${acrRatio.toFixed(1)}%`, href: "#pemalang" },
+    { text: "SPK SAW 5 Kriteria Transparan", href: "#prioritas-saw" },
+    { text: "BSZ QR Terverifikasi Instan", href: "#penghimpunan" },
+    { text: "8 Golongan Ashnaf Tersalur", href: "#penyaluran" },
+    { text: "Sub Timur · Tengah · Selatan", href: "#pemalang" },
   ];
 
   return (
@@ -49,7 +49,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             src="/assets/images/lazismu-relawan-ramadhan.jpg"
             alt="Barisan relawan Lazismu menjalankan kampanye zakat di lapangan"
             className="w-full h-full object-cover object-center will-change-transform"
-            style={{ transform: 'translate3d(0, 0px, 0) scale(1.06)' }}
+            style={{ transform: "translate3d(0, 0px, 0) scale(1.06)" }}
           />
           <SubtleShaderCanvas
             reducedMotion={reducedMotion}
@@ -59,7 +59,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(24, 18, 14, 0.72) 0%, rgba(24, 18, 14, 0.44) 45%, rgba(24, 18, 14, 0.88) 100%)',
+                "linear-gradient(180deg, rgba(24, 18, 14, 0.72) 0%, rgba(24, 18, 14, 0.44) 45%, rgba(24, 18, 14, 0.88) 100%)",
             }}
           />
         </div>
@@ -78,9 +78,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           <div className="hidden lg:flex items-center gap-7 text-[15px] font-medium">
             {[
-              { id: 'penghimpunan', label: 'Penghimpunan' },
-              { id: 'prioritas-saw', label: 'Alur SPK SAW' },
-              { id: 'penyaluran', label: 'Dokumentasi' },
+              { id: "penghimpunan", label: "Penghimpunan" },
+              { id: "prioritas-saw", label: "Alur SPK SAW" },
+              { id: "penyaluran", label: "Dokumentasi" },
             ].map((navItem) => (
               <a
                 key={navItem.id}
@@ -92,7 +92,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             ))}
             <button
               type="button"
-              onClick={() => onNavigate('/pemalang')}
+              onClick={() => onNavigate("/pemalang")}
               className="py-1 text-white/85 hover:text-white border-b border-transparent hover:border-[#FDBA74] transition-colors focus-ring-dark"
             >
               Rincian 14 Kec.
@@ -102,15 +102,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => onNavigate('/admin')}
+              onClick={() => onNavigate("/admin")}
               className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/25 text-[13px] font-semibold text-white/90 hover:bg-white/10 hover:text-white transition-colors focus-ring-dark"
             >
-              <span>{adminUser ? `Admin (${adminUser.role.toUpperCase()})` : 'Halaman Admin'}</span>
+              <span>
+                {adminUser
+                  ? `Admin (${adminUser.role.toUpperCase()})`
+                  : "Halaman Admin"}
+              </span>
             </button>
 
             <button
               type="button"
-              onClick={() => onOpenOverlay('portal')}
+              onClick={() => onOpenOverlay("portal")}
               className="hidden sm:inline-flex items-center gap-2 text-[14px] font-semibold text-white/90 hover:text-white focus-ring-dark"
             >
               <span>Portal Muzakki</span>
@@ -144,10 +148,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <div className="lg:hidden relative z-30 mx-[18px] mt-2 p-3 rounded-[14px] bg-[#FFFFFF] text-[#18181B] shadow-xl">
             <div className="flex flex-col gap-1 text-[16px] font-semibold">
               {[
-                { label: '01 · Penghimpunan & BSZ', href: '#penghimpunan' },
-                { label: '02 · Alur SPK SAW', href: '#prioritas-saw' },
-                { label: '03 · Dokumentasi Penyaluran', href: '#penyaluran' },
-                { label: '04 · Sebaran Pemalang', href: '#pemalang' },
+                { label: "01 · Penghimpunan & BSZ", href: "#penghimpunan" },
+                { label: "02 · Alur SPK SAW", href: "#prioritas-saw" },
+                { label: "03 · Dokumentasi Penyaluran", href: "#penyaluran" },
+                { label: "04 · Sebaran Pemalang", href: "#pemalang" },
               ].map((item) => (
                 <a
                   key={item.href}
@@ -163,7 +167,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 type="button"
                 onClick={() => {
                   onCloseMobileMenu();
-                  onNavigate('/pemalang');
+                  onNavigate("/pemalang");
                 }}
                 className="px-4 py-3 rounded-[8px] text-left text-[#18181B] hover:bg-[#F4F4F5]"
               >
@@ -173,7 +177,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 type="button"
                 onClick={() => {
                   onCloseMobileMenu();
-                  onNavigate('/admin');
+                  onNavigate("/admin");
                 }}
                 className="px-4 py-3 rounded-[8px] text-left text-[#18181B] hover:bg-[#F4F4F5]"
               >
@@ -183,7 +187,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 type="button"
                 onClick={() => {
                   onCloseMobileMenu();
-                  onOpenOverlay('portal');
+                  onOpenOverlay("portal");
                 }}
                 className="px-4 py-3 rounded-[8px] text-left text-[#EA580C] hover:bg-[#F4F4F5]"
               >
@@ -193,7 +197,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 type="button"
                 onClick={() => {
                   onCloseMobileMenu();
-                  onOpenOverlay('verify');
+                  onOpenOverlay("verify");
                 }}
                 className="px-4 py-3 rounded-[8px] text-left text-[#18181B] hover:bg-[#F4F4F5]"
               >
@@ -204,58 +208,44 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         )}
 
         <div className="relative z-10 px-[var(--gutter)] my-auto py-10 sm:py-14">
-          <div className={`max-w-5xl ${heroRevealed ? 'is-revealed' : ''}`}>
+          <div className={`max-w-5xl ${heroRevealed ? "is-revealed" : ""}`}>
             <div className="inline-block px-3 py-1 rounded-[4px] bg-[#EA580C] text-white text-[12px] font-bold tracking-[0.12em] uppercase mb-4">
               Lazismu Kabupaten Pemalang
             </div>
 
             <h1 className="font-bebas text-[clamp(62px,8.6vw,122px)] leading-[0.88] tracking-[0.01em] uppercase">
               <span className="split-mask-line">
-                <span className="split-mask-inner text-[#FB923C]">Tata Kelola Zakat</span>
+                <span className="split-mask-inner text-[#FB923C]">
+                  Tata Kelola Zakat
+                </span>
               </span>
               <span className="split-mask-line">
-                <span className="split-mask-inner text-white" style={{ transitionDelay: '90ms' }}>
+                <span
+                  className="split-mask-inner text-white"
+                  style={{ transitionDelay: "90ms" }}
+                >
                   Kabupaten Pemalang.
                 </span>
               </span>
             </h1>
 
-            <p className="mt-5 text-[15px] sm:text-[17px] leading-[1.6] text-white/90 max-w-[48ch] text-pretty">
-              Hitung lima jenis zakat dengan bukti setor ber-QR, urutkan mustahik delapan ashnaf
-              menggunakan metode SAW, dan pantau penyalurannya di empat belas kecamatan Kabupaten
-              Pemalang.
-            </p>
-
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
               <a
                 href="#penghimpunan"
                 className="btn-directional inline-flex items-center h-[46px] px-7 rounded-full bg-[#EA580C] text-white text-[15px] font-semibold focus-ring-dark"
-                style={{ '--fill-hover': '#C2410C' } as React.CSSProperties}
+                style={{ "--fill-hover": "#C2410C" } as React.CSSProperties}
               >
                 Mulai Hitung Zakat
               </a>
 
               <button
                 type="button"
-                onClick={() => onNavigate('/pemalang')}
+                onClick={() => onNavigate("/pemalang")}
                 className="group inline-flex items-center gap-2 h-[46px] px-6 rounded-full bg-white text-[#18181B] text-[15px] font-semibold hover:bg-[#FFF7ED] transition-colors focus-ring-dark"
               >
                 <span>Lihat Rincian 14 Kecamatan</span>
                 <IconArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-[3px]" />
               </button>
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              {['Se-Pemalang (14 Kec.)', '8 Golongan Ashnaf', 'Terbuka & Transparan'].map(
-                (tag) => (
-                  <span
-                    key={tag}
-                    className="px-3 py-1 rounded-[6px] bg-white/12 border border-white/15 text-[12px] font-semibold text-white/90"
-                  >
-                    {tag}
-                  </span>
-                )
-              )}
             </div>
           </div>
         </div>
@@ -293,7 +283,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <div className="text-[12px] font-semibold uppercase tracking-[0.08em] text-white/65">
                 Bukti Setor
               </div>
-              <div className="font-bebas text-[26px] text-[#FDBA74] leading-none mt-1">BSZ QR</div>
+              <div className="font-bebas text-[26px] text-[#FDBA74] leading-none mt-1">
+                BSZ QR
+              </div>
             </div>
           </div>
         </div>
@@ -307,14 +299,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <div className="marquee-viewport w-full overflow-hidden">
             <div className="marquee-track flex items-center gap-8">
               {[0, 1].map((dup) => (
-                <div key={dup} className="flex items-center gap-8 shrink-0 pr-8">
+                <div
+                  key={dup}
+                  className="flex items-center gap-8 shrink-0 pr-8"
+                >
                   {marqueeItems.map((item, i) => (
                     <a
                       key={`${dup}-${i}`}
                       href={item.href}
                       className="inline-flex items-center gap-3 text-[13px] font-semibold text-[#27272A] hover:text-[#EA580C] transition-colors whitespace-nowrap focus-ring rounded-sm"
                     >
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#EA580C]" aria-hidden="true" />
+                      <span
+                        className="w-1.5 h-1.5 rounded-full bg-[#EA580C]"
+                        aria-hidden="true"
+                      />
                       <span>{item.text}</span>
                     </a>
                   ))}

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   type ApiAdminDistribution,
+  type ApiAmilAccount,
   type ApiDistrictItem,
   type ApiMustahikRow,
   type ApiStoryItem,
@@ -8,6 +9,7 @@ import {
   backendApi,
   setAdminToken,
 } from '../lib/api';
+import { AdminAmilTab } from '../components/admin/AdminAmilTab';
 import { AdminDistributionTab } from '../components/admin/AdminDistributionTab';
 import { AdminMustahikTab } from '../components/admin/AdminMustahikTab';
 import {
@@ -16,6 +18,7 @@ import {
   type SawWeights,
 } from '../components/admin/AdminSpkSawTab';
 import { AdminStoriesTab } from '../components/admin/AdminStoriesTab';
+import { evaluateRegionalBenchmark, resolveC1Tier } from '../lib/spkBenchmark';
 
 interface AdminDashboardPageProps {
   authUser: AuthUser | null;
@@ -36,7 +39,9 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   onNavigate,
   onToast,
 }) => {
-  const [activeTab, setActiveTab] = useState<'spk' | 'mustahik' | 'penyaluran' | 'dokumentasi'>('spk');
+  const [activeTab, setActiveTab] = useState<
+    'spk' | 'mustahik' | 'penyaluran' | 'dokumentasi' | 'amil'
+  >('spk');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -44,6 +49,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
 
   const [mustahikRows, setMustahikRows] = useState<ApiMustahikRow[]>([]);
   const [distributions, setDistributions] = useState<ApiAdminDistribution[]>([]);
+  const [amilAccounts, setAmilAccounts] = useState<ApiAmilAccount[]>([]);
   const [weights, setWeights] = useState<SawWeights>({ c1: 30, c2: 20, c3: 20, c4: 15, c5: 15 });
   const [isLoadingAdmin, setIsLoadingAdmin] = useState(false);
   const [isSavingWeights, setIsSavingWeights] = useState(false);
@@ -51,9 +57,10 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
 
   const loadAdminWorkspace = async () => {
     setIsLoadingAdmin(true);
-    const [spkRes, distRes] = await Promise.all([
+    const [spkRes, distRes, amilRes] = await Promise.all([
       backendApi.getSpkEvaluate(),
       backendApi.getDistributions(),
+      authUser?.role === 'admin' ? backendApi.getAmilAccounts() : Promise.resolve(null),
     ]);
     if (spkRes?.data) {
       setMustahikRows(spkRes.data.ranked);
@@ -68,6 +75,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       }
     }
     if (distRes?.data) setDistributions(distRes.data);
+    if (amilRes?.data) setAmilAccounts(amilRes.data);
     setIsLoadingAdmin(false);
   };
 
@@ -91,7 +99,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       return { normW, ranked: [] as EvaluatedMustahikRow[] };
     }
 
-    const minC1 = Math.max(1, Math.min(...mustahikRows.map((m) => m.c1_income)));
+    const minC1Tier = Math.max(1, Math.min(...mustahikRows.map((m) => resolveC1Tier(m.c1_income))));
     const maxC2 = Math.max(1, Math.max(...mustahikRows.map((m) => m.c2_dependents)));
     const minC3 = Math.max(1, Math.min(...mustahikRows.map((m) => m.c3_house)));
     const maxC4 = Math.max(1, Math.max(...mustahikRows.map((m) => m.c4_vulnerable)));
@@ -99,14 +107,20 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
 
     const ranked: EvaluatedMustahikRow[] = mustahikRows
       .map((m) => {
-        const r1 = minC1 / Math.max(1, m.c1_income);
+        const regional = evaluateRegionalBenchmark(m.c1_income, m.c2_dependents, m.ashnaf);
+        const r1 = minC1Tier / regional.c1Tier;
         const r2 = m.c2_dependents / maxC2;
         const r3 = minC3 / Math.max(1, m.c3_house);
         const r4 = m.c4_vulnerable / maxC4;
         const r5 = m.c5_urgency / maxC5;
         const preferenceV =
           normW.c1 * r1 + normW.c2 * r2 + normW.c3 * r3 + normW.c4 * r4 + normW.c5 * r5;
-        return { ...m, r: { r1, r2, r3, r4, r5 }, preferenceV };
+        return {
+          ...m,
+          ...regional,
+          r: { r1, r2, r3, r4, r5 },
+          preferenceV,
+        };
       })
       .sort((a, b) => b.preferenceV - a.preferenceV);
 
@@ -125,6 +139,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     const res = await backendApi.loginAdmin(email.trim(), password);
     if (res?.data?.token && res.data.user) {
       setAdminToken(res.data.token);
+      setActiveTab(res.data.user.role === 'admin' ? 'spk' : 'mustahik');
       onAuthChange(res.data.user);
       setIsLoggingIn(false);
       onToast(`Selamat datang, ${res.data.user.name}.`);
@@ -142,6 +157,8 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     onAuthChange(null);
     setMustahikRows([]);
     setDistributions([]);
+    setAmilAccounts([]);
+    setActiveTab('spk');
     onToast('Anda telah keluar dari halaman Admin.');
   };
 
@@ -255,29 +272,47 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
 
             <div className="mt-6 pt-5 border-t border-[#E4E4E7]">
               <div className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#52525B] mb-2.5">
-                Isi Cepat Akun Demo (Bimbingan & Expo)
+                Isi Cepat Akun Demo Petugas (1 Admin + 3 Amil Lapangan)
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmail('admin@lazismupemalang.org');
-                    setPassword('lazismu2026');
-                  }}
-                  className="h-[38px] px-3 rounded-[8px] bg-[#FFF7ED] border border-[#FDBA74] text-[13px] font-semibold text-[#C2410C] hover:bg-[#FFEDD5] focus-ring"
-                >
-                  Isi Akun Admin Zakat
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmail('amil@lazismupemalang.org');
-                    setPassword('lazismu2026');
-                  }}
-                  className="h-[38px] px-3 rounded-[8px] bg-[#F4F4F5] border border-[#D4D4D8] text-[13px] font-semibold text-[#18181B] hover:bg-[#E4E4E7] focus-ring"
-                >
-                  Isi Akun Amil Lapangan
-                </button>
+                {[
+                  {
+                    label: 'Admin Zakat Utama',
+                    email: 'admin@lazismupemalang.org',
+                    primary: true,
+                  },
+                  {
+                    label: 'Amil Sub Tengah (Ust. Fauzan)',
+                    email: 'amil@lazismupemalang.org',
+                    primary: false,
+                  },
+                  {
+                    label: 'Amil Sub Timur (Siti Rahmawati)',
+                    email: 'amil.timur@lazismupemalang.org',
+                    primary: false,
+                  },
+                  {
+                    label: 'Amil Sub Selatan (Ahmad Riyanto)',
+                    email: 'amil.selatan@lazismupemalang.org',
+                    primary: false,
+                  },
+                ].map((acc) => (
+                  <button
+                    key={acc.email}
+                    type="button"
+                    onClick={() => {
+                      setEmail(acc.email);
+                      setPassword('lazismu2026');
+                    }}
+                    className={`h-[38px] px-3 rounded-[8px] border text-[12px] font-semibold focus-ring ${
+                      acc.primary
+                        ? 'bg-[#FFF7ED] border-[#FDBA74] text-[#C2410C] hover:bg-[#FFEDD5]'
+                        : 'bg-[#F4F4F5] border-[#D4D4D8] text-[#18181B] hover:bg-[#E4E4E7]'
+                    }`}
+                  >
+                    {acc.label}
+                  </button>
+                ))}
               </div>
             </div>
           </div>
@@ -285,6 +320,39 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       </div>
     );
   }
+
+  const isAdmin = authUser.role === 'admin';
+  const effectiveTab =
+    !isAdmin && (activeTab === 'spk' || activeTab === 'amil') ? 'mustahik' : activeTab;
+
+  const visibleTabs = isAdmin
+    ? [
+        { id: 'spk' as const, label: '01 · Prioritas SPK SAW' },
+        { id: 'mustahik' as const, label: `02 · Data Mustahik (${mustahikRows.length})` },
+        {
+          id: 'penyaluran' as const,
+          label: `03 · Penyaluran Amil (${pendingMustahik.length} Antre)`,
+        },
+        {
+          id: 'dokumentasi' as const,
+          label: `04 · Dokumentasi Penyaluran (${stories.length})`,
+        },
+        {
+          id: 'amil' as const,
+          label: `05 · Akun Amil (${amilAccounts.filter((a) => a.role === 'amil').length})`,
+        },
+      ]
+    : [
+        { id: 'mustahik' as const, label: `01 · Data Mustahik (${mustahikRows.length})` },
+        {
+          id: 'penyaluran' as const,
+          label: `02 · Penyaluran Amil (${pendingMustahik.length} Antre)`,
+        },
+        {
+          id: 'dokumentasi' as const,
+          label: `03 · Dokumentasi Penyaluran (${stories.length})`,
+        },
+      ];
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-[#18181B] font-figtree">
@@ -296,7 +364,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
             </span>
             <div>
               <div className="font-bebas text-[22px] leading-none tracking-wide text-white">
-                Ruang Kerja Admin & SPK SAW
+                {isAdmin ? 'Ruang Kerja Admin & SPK SAW' : 'Ruang Kerja Amil Lapangan'}
               </div>
               <div className="text-[12px] text-white/70 hidden sm:block">
                 {authUser.name} · Lazismu Kabupaten Pemalang
@@ -331,26 +399,15 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
 
         <div className="px-[var(--gutter)] bg-[#241A14] border-t border-white/10 overflow-x-auto">
           <div role="tablist" className="flex items-center gap-2 py-2.5">
-            {[
-              { id: 'spk' as const, label: '01 · Prioritas SPK SAW' },
-              { id: 'mustahik' as const, label: `02 · Data Mustahik (${mustahikRows.length})` },
-              {
-                id: 'penyaluran' as const,
-                label: `03 · Penyaluran Amil (${pendingMustahik.length} Antre)`,
-              },
-              {
-                id: 'dokumentasi' as const,
-                label: `04 · Dokumentasi Penyaluran (${stories.length})`,
-              },
-            ].map((tab) => (
+            {visibleTabs.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 role="tab"
-                aria-selected={activeTab === tab.id}
+                aria-selected={effectiveTab === tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`h-[36px] px-4 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors focus-ring-dark ${
-                  activeTab === tab.id
+                  effectiveTab === tab.id
                     ? 'bg-[#EA580C] text-white'
                     : 'text-white/80 hover:bg-white/10 hover:text-white'
                 }`}
@@ -365,11 +422,11 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       <main className="px-[var(--gutter)] py-8 sm:py-10 space-y-8">
         {isLoadingAdmin && (
           <div className="p-4 rounded-[10px] bg-[#FFF7ED] border border-[#FDBA74] text-[14px] font-semibold text-[#C2410C]">
-            Memuat data rahasia mustahik & evaluasi SPK SAW dari server...
+            Memuat data operasional dari server...
           </div>
         )}
 
-        {activeTab === 'spk' && (
+        {effectiveTab === 'spk' && isAdmin && (
           <AdminSpkSawTab
             weights={weights}
             normWeights={sawResults.normW}
@@ -385,7 +442,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           />
         )}
 
-        {activeTab === 'mustahik' && (
+        {effectiveTab === 'mustahik' && (
           <AdminMustahikTab
             districts={districts}
             ranked={sawResults.ranked}
@@ -395,8 +452,9 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           />
         )}
 
-        {activeTab === 'penyaluran' && (
+        {effectiveTab === 'penyaluran' && (
           <AdminDistributionTab
+            currentUser={authUser}
             pendingMustahik={pendingMustahik}
             distributions={distributions}
             selectedMustahikCode={selectedMustahikCode}
@@ -406,10 +464,18 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           />
         )}
 
-        {activeTab === 'dokumentasi' && (
+        {effectiveTab === 'dokumentasi' && (
           <AdminStoriesTab
             stories={stories}
             onRefreshPublicData={onRefreshPublicData}
+            onToast={onToast}
+          />
+        )}
+
+        {effectiveTab === 'amil' && isAdmin && (
+          <AdminAmilTab
+            accounts={amilAccounts}
+            onRefreshAccounts={loadAdminWorkspace}
             onToast={onToast}
           />
         )}

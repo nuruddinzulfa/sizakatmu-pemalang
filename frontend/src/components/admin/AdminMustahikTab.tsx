@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { type ApiDistrictItem, type ApiMustahikRow, backendApi } from '../../lib/api';
 import { formatRupiah } from '../../lib/formatters';
+import { evaluateRegionalBenchmark, UMK_PEMALANG_2026 } from '../../lib/spkBenchmark';
 import { FormattedNumberInput } from '../ui/CommonUi';
 import type { EvaluatedMustahikRow } from './AdminSpkSawTab';
 
@@ -95,7 +96,7 @@ export const AdminMustahikTab: React.FC<AdminMustahikTabProps> = ({
       district_slug: mDistrictSlug,
       ashnaf_category: mAshnaf,
       recommended_grant: Math.max(100000, mGrant),
-      c1_income: Math.max(50000, mC1),
+      c1_income: Math.max(0, mC1),
       c2_dependents: Math.max(1, mC2),
       c3_house: Math.min(5, Math.max(1, mC3)),
       c4_vulnerable: Math.min(5, Math.max(1, mC4)),
@@ -131,6 +132,11 @@ export const AdminMustahikTab: React.FC<AdminMustahikTabProps> = ({
       onToast('Gagal menghapus data mustahik.');
     }
   };
+
+  const liveRegional = useMemo(
+    () => evaluateRegionalBenchmark(mC1, mC2, mAshnaf),
+    [mC1, mC2, mAshnaf]
+  );
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -233,7 +239,7 @@ export const AdminMustahikTab: React.FC<AdminMustahikTabProps> = ({
 
           <div>
             <label htmlFor="crud-c1" className="block text-[12px] font-semibold text-[#3F3F46] mb-1">
-              C1 Penghasilan per Bulan (Rp · Cost)
+              C1 Penghasilan per Bulan (Rp · Cost, boleh Rp 0)
             </label>
             <div className="h-[40px] px-3 rounded-[8px] border border-[#D4D4D8] flex items-center bg-white">
               <span className="text-[12px] font-semibold text-[#71717A] mr-2">Rp</span>
@@ -243,6 +249,25 @@ export const AdminMustahikTab: React.FC<AdminMustahikTabProps> = ({
                 onChange={setMC1}
                 className="w-full bg-transparent text-[14px] font-semibold tabular-nums focus:outline-none"
               />
+            </div>
+            <div
+              className={`mt-2 px-3 py-2 rounded-[8px] text-[12px] leading-snug ${
+                liveRegional.eligibilityLevel === 'warning'
+                  ? 'bg-[#FEF3C7] border border-[#F59E0B] text-[#92400E]'
+                  : 'bg-white border border-[#E4E4E7] text-[#52525B]'
+              }`}
+            >
+              <strong>
+                {liveRegional.umkRatioPct}% UMK Pemalang · Skor C1 = {liveRegional.c1Tier}/5
+              </strong>{' '}
+              ({liveRegional.eligibilityStatus}).
+              {liveRegional.eligibilityLevel === 'warning' && (
+                <span>
+                  {' '}
+                  Melebihi UMK 2026 ({formatRupiah(UMK_PEMALANG_2026)}/bln); tetap dapat disimpan
+                  dengan tanda peringatan untuk verifikasi ulang.
+                </span>
+              )}
             </div>
           </div>
 

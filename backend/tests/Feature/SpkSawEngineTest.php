@@ -95,4 +95,71 @@ class SpkSawEngineTest extends TestCase
         $this->withToken($token)->deleteJson("/api/v1/mustahiks/{$code}")
             ->assertOk();
     }
+
+    public function test_pemalang_umk_tiering_supports_zero_income_and_flags_above_umk_non_blocking(): void
+    {
+        $token = $this->loginAsAdmin();
+
+        $eval = $this->withToken($token)->getJson('/api/v1/spk/evaluate')->assertOk();
+        $eval->assertJsonPath('data.benchmark.umkAmount', 2433254)
+            ->assertJsonPath('data.benchmark.povertyLinePerCapita', 530254);
+
+        // Mustahik with Rp 0 income must be accepted without division-by-zero and receive c1Tier = 1
+        $zeroRes = $this->withToken($token)->postJson('/api/v1/mustahiks', [
+            'full_name' => 'Mbah Sastro (Tanpa Penghasilan)',
+            'district_slug' => 'belik',
+            'ashnaf_category' => 'Fakir',
+            'recommended_grant' => 1500000,
+            'c1_income' => 0,
+            'c2_dependents' => 2,
+            'c3_house' => 1,
+            'c4_vulnerable' => 5,
+            'c5_urgency' => 5,
+        ])->assertCreated();
+
+        $zeroRow = collect($zeroRes->json('data.spk.ranked'))
+            ->firstWhere('id', $zeroRes->json('data.mustahik.code'));
+        $this->assertEquals(1, $zeroRow['c1Tier']);
+        $this->assertEquals(0.0, $zeroRow['umkRatioPct']);
+        $this->assertEquals(1.0, $zeroRow['r']['r1']);
+        $this->assertEquals('priority', $zeroRow['eligibilityLevel']);
+
+        // Fakir with income above Pemalang UMK (Rp 3.000.000) is NOT blocked, gets c1Tier = 5 + warning flag
+        $warnRes = $this->withToken($token)->postJson('/api/v1/mustahiks', [
+            'full_name' => 'Calon Uji Di Atas UMK',
+            'district_slug' => 'pemalang',
+            'ashnaf_category' => 'Fakir',
+            'recommended_grant' => 1000000,
+            'c1_income' => 3000000,
+            'c2_dependents' => 2,
+            'c3_house' => 4,
+            'c4_vulnerable' => 1,
+            'c5_urgency' => 2,
+        ])->assertCreated();
+
+        $warnRow = collect($warnRes->json('data.spk.ranked'))
+            ->firstWhere('id', $warnRes->json('data.mustahik.code'));
+        $this->assertEquals(5, $warnRow['c1Tier']);
+        $this->assertEquals('warning', $warnRow['eligibilityLevel']);
+        $this->assertEquals('Di Atas UMK · Perlu Verifikasi', $warnRow['eligibilityStatus']);
+
+        // Gharimin above UMK receives 8-Ashnaf syariah exception info badge instead of warning
+        $ghariminRes = $this->withToken($token)->postJson('/api/v1/mustahiks', [
+            'full_name' => 'Calon Gharimin Terlilit Utang',
+            'district_slug' => 'comal',
+            'ashnaf_category' => 'Gharimin',
+            'recommended_grant' => 2000000,
+            'c1_income' => 3000000,
+            'c2_dependents' => 4,
+            'c3_house' => 3,
+            'c4_vulnerable' => 2,
+            'c5_urgency' => 5,
+        ])->assertCreated();
+
+        $ghariminRow = collect($ghariminRes->json('data.spk.ranked'))
+            ->firstWhere('id', $ghariminRes->json('data.mustahik.code'));
+        $this->assertEquals(5, $ghariminRow['c1Tier']);
+        $this->assertEquals('info', $ghariminRow['eligibilityLevel']);
+        $this->assertEquals('Pengecualian 8 Ashnaf', $ghariminRow['eligibilityStatus']);
+    }
 }

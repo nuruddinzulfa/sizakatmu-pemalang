@@ -46,10 +46,10 @@ export const setMuzakkiToken = (token: string | null) => {
   }
 };
 
-async function apiFetch<T>(
+async function apiFetchWithStatus<T>(
   path: string,
   options?: RequestInit & { authScope?: 'admin' | 'muzakki' }
-): Promise<T | null> {
+): Promise<{ ok: boolean; status: number; body: T | null }> {
   try {
     const token =
       options?.authScope === 'admin'
@@ -72,11 +72,19 @@ async function apiFetch<T>(
         ...((options?.headers as Record<string, string>) || {}),
       },
     });
-    if (!res.ok) return null;
-    return (await res.json()) as T;
+    const body = (await res.json().catch(() => null)) as T | null;
+    return { ok: res.ok, status: res.status, body };
   } catch {
-    return null;
+    return { ok: false, status: 0, body: null };
   }
+}
+
+async function apiFetch<T>(
+  path: string,
+  options?: RequestInit & { authScope?: 'admin' | 'muzakki' }
+): Promise<T | null> {
+  const { ok, body } = await apiFetchWithStatus<T>(path, options);
+  return ok ? body : null;
 }
 
 export interface ApiDistrictItem {
@@ -91,7 +99,7 @@ export interface ApiDistrictItem {
   muzakkiCount: number;
   allocationShare: number;
   priorityStar: boolean;
-  leadProgram: string;
+  leadProgram?: string;
   ashnafBreakdown: string;
 }
 
@@ -142,6 +150,11 @@ export interface ApiMustahikRow {
   districtName: string;
   ashnaf: string;
   c1_income: number;
+  c1Tier?: number;
+  umkRatioPct?: number;
+  incomePerCapita?: number;
+  eligibilityStatus?: string;
+  eligibilityLevel?: 'priority' | 'eligible' | 'info' | 'warning';
   c2_dependents: number;
   c3_house: number;
   c4_vulnerable: number;
@@ -162,6 +175,11 @@ export interface ApiMustahikRow {
 export interface ApiSpkResponse {
   status: string;
   data: {
+    benchmark?: {
+      umkAmount: number;
+      povertyLinePerCapita: number;
+      referenceLabel: string;
+    };
     raw_weights: { c1: number; c2: number; c3: number; c4: number; c5: number };
     normalized_weights: { c1: number; c2: number; c3: number; c4: number; c5: number };
     ranked: ApiMustahikRow[];
@@ -176,10 +194,24 @@ export interface ApiAdminDistribution {
   ashnaf: string | null;
   districtId: string | null;
   districtName: string | null;
+  amilId?: number | null;
+  amilName?: string;
+  amilEmail?: string | null;
+  amilRole?: string | null;
   amount: number;
   fieldNote: string | null;
   status: string;
   distributedAt: string | null;
+}
+
+export interface ApiAmilAccount {
+  id: number;
+  name: string;
+  email: string;
+  role: 'admin' | 'amil';
+  distributionsCount: number;
+  totalDisbursed: number;
+  createdAt: string;
 }
 
 export interface ApiStoryItem {
@@ -335,7 +367,23 @@ export const backendApi = {
       body: JSON.stringify(payload),
     }),
   revertDistribution: (id: number) =>
-    apiFetch<{ status: string; message: string }>(`/distributions/${id}`, {
+    apiFetchWithStatus<{ status: string; message?: string }>(`/distributions/${id}`, {
+      method: 'DELETE',
+      authScope: 'admin',
+    }),
+
+  getAmilAccounts: () =>
+    apiFetch<{ status: string; data: ApiAmilAccount[] }>('/amils', {
+      authScope: 'admin',
+    }),
+  createAmilAccount: (payload: { name: string; email: string; password: string }) =>
+    apiFetchWithStatus<{ status: string; message?: string; data?: ApiAmilAccount }>('/amils', {
+      method: 'POST',
+      authScope: 'admin',
+      body: JSON.stringify(payload),
+    }),
+  deleteAmilAccount: (id: number) =>
+    apiFetchWithStatus<{ status: string; message?: string }>(`/amils/${id}`, {
       method: 'DELETE',
       authScope: 'admin',
     }),

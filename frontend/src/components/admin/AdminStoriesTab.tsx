@@ -1,6 +1,17 @@
 import React, { useState } from 'react';
 import { type ApiStoryItem, backendApi } from '../../lib/api';
 
+const ASHNAF_OPTIONS = [
+  'Fakir',
+  'Miskin',
+  'Amil',
+  'Muallaf',
+  'Riqab',
+  'Gharimin',
+  'Fisabilillah',
+  'Ibnu Sabil',
+] as const;
+
 const PRESET_STORY_IMAGES = [
   { label: 'Penyaluran Zakat Fitrah', url: '/assets/images/lazismu-zakat-fitrah.jpg' },
   { label: 'Kado Ramadhan Pelosok', url: '/assets/images/lazismu-kado-ramadhan.jpg' },
@@ -22,7 +33,7 @@ export const AdminStoriesTab: React.FC<AdminStoriesTabProps> = ({
 }) => {
   const [editingStoryId, setEditingStoryId] = useState<number | null>(null);
   const [sTitle, setSTitle] = useState('');
-  const [sAshnaf, setSAshnaf] = useState('Fakir & Miskin');
+  const [sAshnaf, setSAshnaf] = useState('Fakir');
   const [sRegion, setSRegion] = useState('Belik · Watukumpul');
   const [sSubRegion, setSSubRegion] = useState<'Timur' | 'Tengah' | 'Selatan'>('Selatan');
   const [sAmount, setSAmount] = useState('Rp 15,0 Jt');
@@ -32,12 +43,13 @@ export const AdminStoriesTab: React.FC<AdminStoriesTabProps> = ({
   const [sImageUrl, setSImageUrl] = useState('/assets/images/lazismu-penyerahan-program.jpg');
   const [sImageFile, setSImageFile] = useState<File | null>(null);
   const [sImagePreview, setSImagePreview] = useState<string | null>(null);
+  const [previewMode, setPreviewMode] = useState<'card' | 'clean'>('card');
   const [isSaving, setIsSaving] = useState(false);
 
   const resetForm = () => {
     setEditingStoryId(null);
     setSTitle('');
-    setSAshnaf('Fakir & Miskin');
+    setSAshnaf('Fakir');
     setSRegion('Belik · Watukumpul');
     setSSubRegion('Selatan');
     setSAmount('Rp 15,0 Jt');
@@ -163,17 +175,24 @@ export const AdminStoriesTab: React.FC<AdminStoriesTabProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label htmlFor="story-ashnaf" className="block text-[13px] font-semibold text-[#3F3F46] mb-1">
-              Kategori Ashnaf
+              Kategori 8 Ashnaf
             </label>
-            <input
+            <select
               id="story-ashnaf"
-              type="text"
               required
               value={sAshnaf}
               onChange={(e) => setSAshnaf(e.target.value)}
-              placeholder="Fakir & Miskin"
-              className="w-full h-[42px] px-3 rounded-[10px] border border-[#D4D4D8] text-[14px] focus-ring"
-            />
+              className="w-full h-[42px] px-3 rounded-[10px] border border-[#D4D4D8] bg-white text-[14px] focus-ring"
+            >
+              {!ASHNAF_OPTIONS.includes(sAshnaf as (typeof ASHNAF_OPTIONS)[number]) && sAshnaf && (
+                <option value={sAshnaf}>{sAshnaf}</option>
+              )}
+              {ASHNAF_OPTIONS.map((ashnaf) => (
+                <option key={ashnaf} value={ashnaf}>
+                  {ashnaf}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>
@@ -308,11 +327,81 @@ export const AdminStoriesTab: React.FC<AdminStoriesTabProps> = ({
           </div>
 
           {(sImagePreview || sImageUrl) && (
-            <img
-              src={sImagePreview || sImageUrl}
-              alt="Pratinjau dokumentasi"
-              className="w-full h-36 object-cover rounded-[8px] border border-[#E4E4E7]"
-            />
+            <div className="space-y-2 pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#52525B]">
+                  Pratinjau Presisi Beranda (16:10)
+                </span>
+                <div className="inline-flex rounded-full bg-white border border-[#E4E4E7] p-0.5 text-[11px] font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewMode('card')}
+                    className={`px-2.5 py-0.5 rounded-full transition-colors ${
+                      previewMode === 'card'
+                        ? 'bg-[#18120E] text-white'
+                        : 'text-[#52525B] hover:text-[#18181B]'
+                    }`}
+                  >
+                    Kartu Publik
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewMode('clean')}
+                    className={`px-2.5 py-0.5 rounded-full transition-colors ${
+                      previewMode === 'clean'
+                        ? 'bg-[#18120E] text-white'
+                        : 'text-[#52525B] hover:text-[#18181B]'
+                    }`}
+                  >
+                    Foto Polos
+                  </button>
+                </div>
+              </div>
+
+              <div className="relative w-full aspect-[16/10] rounded-[12px] overflow-hidden border border-[#D4D4D8] bg-[#18120E] flex flex-col justify-between text-white">
+                <img
+                  src={sImagePreview || sImageUrl}
+                  alt="Pratinjau dokumentasi"
+                  className="absolute inset-0 w-full h-full object-cover object-center"
+                />
+                {previewMode === 'card' && (
+                  <>
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        background:
+                          'linear-gradient(to bottom, rgba(24,18,14,0.65) 0%, rgba(24,18,14,0.18) 45%, rgba(24,18,14,0.88) 100%)',
+                      }}
+                    />
+                    <div className="relative z-10 px-4 py-3 flex items-center justify-between border-b border-white/15 text-[11px]">
+                      <span className="font-bold uppercase tracking-[0.08em] text-[#FDBA74] truncate pr-2">
+                        Program · {sRegion || 'Wilayah Pemalang'}
+                      </span>
+                      <span className="font-bebas text-[16px] text-white tabular-nums shrink-0">
+                        {sAmount || 'Rp 0'}
+                      </span>
+                    </div>
+                    <div className="relative z-10 px-4 py-3.5">
+                      <div className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#FDBA74]">
+                        {sAshnaf || '8 Ashnaf'}
+                      </div>
+                      <div className="font-bebas text-[22px] leading-tight text-white truncate mt-0.5">
+                        {sTitle || 'Judul Dokumentasi Penyaluran'}
+                      </div>
+                      <p className="text-[12px] leading-[1.45] text-white/90 line-clamp-2 mt-1">
+                        {sDescription ||
+                          'Ringkasan berita penyaluran akan tampil di bagian bawah foto persis seperti pratinjau ini.'}
+                      </p>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <p className="text-[11px] text-[#71717A] leading-relaxed">
+                Bingkai ini memakai rasio <strong>16:10</strong> yang sama persis dengan kartu
+                Bagian 03 & modal detail di beranda publik agar komposisi foto dan teks akurat.
+              </p>
+            </div>
           )}
         </div>
 
@@ -346,8 +435,12 @@ export const AdminStoriesTab: React.FC<AdminStoriesTabProps> = ({
               key={story.id ?? story.code}
               className="rounded-[14px] bg-white border border-[#E4E4E7] overflow-hidden flex flex-col"
             >
-              <div className="relative h-40 bg-[#18120E]">
-                <img src={story.image} alt={story.title} className="w-full h-full object-cover" />
+              <div className="relative aspect-[16/10] bg-[#18120E]">
+                <img
+                  src={story.image}
+                  alt={story.title}
+                  className="w-full h-full object-cover object-center"
+                />
                 <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-[#18120E]/85 text-[#FDBA74] text-[11px] font-bold uppercase">
                   {story.code} · {story.ashnaf}
                 </span>

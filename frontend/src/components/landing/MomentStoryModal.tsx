@@ -24,8 +24,12 @@ export const MomentStoryModal: React.FC<MomentStoryModalProps> = ({
       onClick={(e) => e.stopPropagation()}
       className="modal-morph-in w-full max-w-xl overflow-hidden rounded-[14px] bg-white text-[#18181B] shadow-2xl"
     >
-      <div className="relative h-56 sm:h-64 bg-[#18120E]">
-        <img src={story.image} alt={story.title} className="w-full h-full object-cover" />
+      <div className="relative aspect-[16/10] bg-[#18120E]">
+        <img
+          src={story.image}
+          alt={story.title}
+          className="w-full h-full object-cover object-center"
+        />
         <div
           className="absolute inset-0"
           style={{

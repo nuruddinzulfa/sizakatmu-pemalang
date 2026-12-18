@@ -31,4 +31,9 @@ class Distribution extends Model
     {
         return $this->belongsTo(Mustahik::class);
     }
+
+    public function amil(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'amil_id');
+    }
 }

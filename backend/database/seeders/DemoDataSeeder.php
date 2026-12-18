@@ -17,7 +17,7 @@ class DemoDataSeeder extends Seeder
 {
     public function run(): void
     {
-        // Seed demo Admin Zakat, Amil Lapangan, and Muzakki accounts
+        // Seed Admin Utama, 3 Amil Lapangan individual (per Sub-Wilayah), and demo Muzakki
         User::updateOrCreate(
             ['email' => 'admin@lazismupemalang.org'],
             [
@@ -27,14 +27,38 @@ class DemoDataSeeder extends Seeder
             ]
         );
 
-        User::updateOrCreate(
+        $amilTengah = User::updateOrCreate(
             ['email' => 'amil@lazismupemalang.org'],
             [
-                'name' => 'Amil Lapangan Pemalang',
+                'name' => 'Ustadz Fauzan Hakim (Amil Sub Tengah)',
                 'role' => 'amil',
                 'password' => Hash::make('lazismu2026'),
             ]
         );
+
+        $amilTimur = User::updateOrCreate(
+            ['email' => 'amil.timur@lazismupemalang.org'],
+            [
+                'name' => 'Siti Rahmawati (Amil Sub Timur)',
+                'role' => 'amil',
+                'password' => Hash::make('lazismu2026'),
+            ]
+        );
+
+        $amilSelatan = User::updateOrCreate(
+            ['email' => 'amil.selatan@lazismupemalang.org'],
+            [
+                'name' => 'Ahmad Riyanto (Amil Sub Selatan)',
+                'role' => 'amil',
+                'password' => Hash::make('lazismu2026'),
+            ]
+        );
+
+        $amilByRegion = [
+            'Timur' => $amilTimur->id,
+            'Tengah' => $amilTengah->id,
+            'Selatan' => $amilSelatan->id,
+        ];
 
         $demoMuzakki = User::updateOrCreate(
             ['email' => 'muzakki@lazismupemalang.org'],
@@ -292,6 +316,7 @@ class DemoDataSeeder extends Seeder
                     ['mustahik_id' => $mustahik->id],
                     [
                         'batch_id' => $initialBatch->id,
+                        'amil_id' => $amilByRegion[$district->sub_region] ?? $amilTengah->id,
                         'amount' => $row['recommended_grant'],
                         'field_note' => $row['disbursed_note'],
                         'status' => 'distributed',

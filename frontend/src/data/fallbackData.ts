@@ -16,7 +16,6 @@ export const INITIAL_DISTRICTS: ApiDistrictItem[] = [
     muzakkiCount: 142,
     allocationShare: 88,
     priorityStar: true,
-    leadProgram: 'Santunan Lansia & Pemberdayaan UMKM Pasar Comal',
     ashnafBreakdown: 'Fakir 54 · Miskin 78 · Gharimin 21 · Fisabilillah 15',
   },
   {
@@ -28,7 +27,6 @@ export const INITIAL_DISTRICTS: ApiDistrictItem[] = [
     muzakkiCount: 118,
     allocationShare: 85,
     priorityStar: true,
-    leadProgram: 'Ketahanan Pangan Pesisir & Bantuan Keluarga Nelayan',
     ashnafBreakdown: 'Fakir 61 · Miskin 69 · Ibnu Sabil 14 · Fisabilillah 10',
   },
   {
@@ -40,7 +38,6 @@ export const INITIAL_DISTRICTS: ApiDistrictItem[] = [
     muzakkiCount: 96,
     allocationShare: 74,
     priorityStar: false,
-    leadProgram: 'Zakat Pertanian Gabah & Beasiswa Sang Surya',
     ashnafBreakdown: 'Fakir 38 · Miskin 59 · Muallaf 6 · Fisabilillah 16',
   },
   {
@@ -52,7 +49,6 @@ export const INITIAL_DISTRICTS: ApiDistrictItem[] = [
     muzakkiCount: 84,
     allocationShare: 79,
     priorityStar: false,
-    leadProgram: 'Bedah Rumah Layak Huni & Sembako Keluarga Prasejahtera',
     ashnafBreakdown: 'Fakir 47 · Miskin 62 · Gharimin 9 · Fisabilillah 8',
   },
   {
@@ -64,7 +60,6 @@ export const INITIAL_DISTRICTS: ApiDistrictItem[] = [
     muzakkiCount: 310,
     allocationShare: 94,
     priorityStar: true,
-    leadProgram: 'Klinik Layanan Kesehatan Mustahik & Muallaf Center',
     ashnafBreakdown: 'Fakir 68 · Miskin 94 · Muallaf 18 · Gharimin 34',
   },
   {
@@ -76,7 +71,6 @@ export const INITIAL_DISTRICTS: ApiDistrictItem[] = [
     muzakkiCount: 245,
     allocationShare: 86,
     priorityStar: false,
-    leadProgram: 'Bantuan Modal Gerobak Usaha & Santunan Yatim',
     ashnafBreakdown: 'Fakir 59 · Miskin 88 · Gharimin 24 · Fisabilillah 18',
   },
   {
@@ -88,7 +82,6 @@ export const INITIAL_DISTRICTS: ApiDistrictItem[] = [
     muzakkiCount: 176,
     allocationShare: 81,
     priorityStar: false,
-    leadProgram: 'Distribusi Beras Fitrah Pantura & Bantuan Difabel',
     ashnafBreakdown: 'Fakir 52 · Miskin 79 · Riqab/Advokasi 11 · Fisabilillah 20',
   },
   {
@@ -100,7 +93,6 @@ export const INITIAL_DISTRICTS: ApiDistrictItem[] = [
     muzakkiCount: 164,
     allocationShare: 89,
     priorityStar: true,
-    leadProgram: 'Hub Logistik Selatan & Pemberdayaan Petani Tadah Hujan',
     ashnafBreakdown: 'Fakir 62 · Miskin 81 · Gharimin 17 · Fisabilillah 15',
   },
   {
@@ -112,7 +104,6 @@ export const INITIAL_DISTRICTS: ApiDistrictItem[] = [
     muzakkiCount: 92,
     allocationShare: 92,
     priorityStar: true,
-    leadProgram: 'Kado Ramadhan Pelosok Lereng Slamet & Air Bersih',
     ashnafBreakdown: 'Fakir 74 · Miskin 85 · Ibnu Sabil 12 · Fisabilillah 13',
   },
   {
@@ -124,7 +115,6 @@ export const INITIAL_DISTRICTS: ApiDistrictItem[] = [
     muzakkiCount: 74,
     allocationShare: 90,
     priorityStar: true,
-    leadProgram: 'Beasiswa Pelajar Daerah Terpencil & Paket Gizi Lansia',
     ashnafBreakdown: 'Fakir 66 · Miskin 71 · Ibnu Sabil 9 · Fisabilillah 12',
   },
   {
@@ -136,7 +126,6 @@ export const INITIAL_DISTRICTS: ApiDistrictItem[] = [
     muzakkiCount: 81,
     allocationShare: 82,
     priorityStar: false,
-    leadProgram: 'Tanggap Darurat Bencana & Ketahanan Pangan Pegunungan',
     ashnafBreakdown: 'Fakir 49 · Miskin 64 · Ibnu Sabil 8 · Fisabilillah 11',
   },
   {
@@ -148,7 +137,6 @@ export const INITIAL_DISTRICTS: ApiDistrictItem[] = [
     muzakkiCount: 112,
     allocationShare: 80,
     priorityStar: false,
-    leadProgram: 'Penguatan Guru Ngaji Pelosok & Modal Tani Sayur',
     ashnafBreakdown: 'Fakir 44 · Miskin 67 · Fisabilillah 19 · Gharimin 9',
   },
   {
@@ -160,7 +148,6 @@ export const INITIAL_DISTRICTS: ApiDistrictItem[] = [
     muzakkiCount: 89,
     allocationShare: 83,
     priorityStar: false,
-    leadProgram: 'Santunan Keluarga Prasejahtera & Layanan Ambulans Gratis',
     ashnafBreakdown: 'Fakir 53 · Miskin 72 · Gharimin 11 · Fisabilillah 10',
   },
   {
@@ -172,7 +159,6 @@ export const INITIAL_DISTRICTS: ApiDistrictItem[] = [
     muzakkiCount: 76,
     allocationShare: 72,
     priorityStar: false,
-    leadProgram: 'Bantuan Alat Usaha Mikro & Paket Sembako Lansia',
     ashnafBreakdown: 'Fakir 36 · Miskin 54 · Gharimin 8 · Fisabilillah 10',
   },
 ];

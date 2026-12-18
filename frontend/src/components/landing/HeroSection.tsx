@@ -121,22 +121,22 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               )}
             </button>
 
+            <a
+              href="#penghimpunan"
+              className="inline-flex items-center justify-center h-[42px] px-4 sm:px-5 rounded-full bg-white text-[#18181B] text-[14px] font-semibold hover:bg-[#FFF7ED] transition-colors focus-ring-dark whitespace-nowrap"
+            >
+              Tunaikan Zakat
+            </a>
+
             <button
               type="button"
               onClick={onToggleMobileMenu}
               aria-expanded={mobileMenuOpen}
               aria-label="Buka menu navigasi"
-              className="lg:hidden w-[44px] h-[44px] rounded-[10px] border border-white/30 inline-flex items-center justify-center text-white focus-ring-dark"
+              className="lg:hidden w-[44px] h-[44px] rounded-[10px] border border-white/30 inline-flex items-center justify-center text-white focus-ring-dark shrink-0"
             >
               {mobileMenuOpen ? <IconClose /> : <IconMenu />}
             </button>
-
-            <a
-              href="#penghimpunan"
-              className="inline-flex items-center justify-center h-[42px] px-5 rounded-full bg-white text-[#18181B] text-[14px] font-semibold hover:bg-[#FFF7ED] transition-colors focus-ring-dark"
-            >
-              Tunaikan Zakat
-            </a>
           </div>
         </nav>
 

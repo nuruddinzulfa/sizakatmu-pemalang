@@ -5,61 +5,92 @@ import { SectionHeader } from '../ui/CommonUi';
 const CRITERIA_NARRATIVES = [
   {
     code: 'C1',
-    title: 'Penghasilan Keluarga',
-    priority: 'Semakin rendah, semakin utama',
+    title: 'Penghasilan vs UMK Pemalang',
+    priority: 'Diukur terhadap UMK 2026 (Rp 2.433.254/bln)',
     narrative:
-      'Amil mencatat rata-rata pendapatan bulanan keluarga. Rumah tangga dengan pemasukan paling kecil mendapat perhatian paling awal agar kebutuhan makan harian segera terbantu.',
+      'Pendapatan bulanan keluarga—termasuk rumah tangga tanpa penghasilan tetap (Rp 0)—dibandingkan terhadap UMK Kabupaten Pemalang 2026 dan dipetakan ke 5 tingkat prioritas ekonomi agar penilaian adil dan kebal data ekstrem.',
   },
   {
     code: 'C2',
     title: 'Jumlah Tanggungan',
-    priority: 'Semakin banyak, semakin utama',
+    priority: 'Semakin banyak jiwa, semakin utama',
     narrative:
-      'Menghitung berapa banyak anggota keluarga yang bergantung pada pencari nafkah. Beban hidup yang lebih berat membuat keluarga tersebut lebih diprioritaskan.',
+      'Menghitung anggota keluarga yang bergantung pada pencari nafkah sekaligus mengukur kecukupan pendapatan per kapita terhadap Garis Kemiskinan BPS Kabupaten Pemalang.',
   },
   {
     code: 'C3',
     title: 'Kondisi Tempat Tinggal',
     priority: 'Semakin memprihatinkan, semakin utama',
     narrative:
-      'Menilai kelayakan fisik rumah dari hasil kunjungan langsung, seperti kondisi lantai, dinding, atap, serta apakah rumah milik sendiri atau menumpang.',
+      'Menilai kelayakan fisik hunian dari hasil survei lapangan amil, mencakup kondisi lantai, dinding, atap, serta status kepemilikan rumah tempat tinggal.',
   },
   {
     code: 'C4',
     title: 'Kelompok Rentan',
-    priority: 'Ada lansia/yatim, semakin utama',
+    priority: 'Ada lansia/yatim/disabilitas, semakin utama',
     narrative:
-      'Memberi perlindungan ekstra bagi keluarga yang merawat lansia, penyandang disabilitas, anak yatim, atau ibu tunggal yang menjadi tulang punggung.',
+      'Memberi perhatian khusus bagi rumah tangga yang merawat lansia, penyandang disabilitas, anak yatim, atau ibu tunggal sebagai tulang punggung keluarga.',
   },
   {
     code: 'C5',
     title: 'Urgensi & Riwayat Bantuan',
     priority: 'Mendesak & belum dibantu, semakin utama',
     narrative:
-      'Memastikan keluarga dalam keadaan paling darurat dan belum pernah menerima bantuan sebelumnya tidak terlewat dari antrean penyaluran zakat.',
+      'Memastikan keluarga dalam kondisi paling darurat dan belum menerima bantuan zakat pada periode berjalan tidak terlewat dari antrean penyaluran.',
   },
 ];
 
 const WORKFLOW_STEPS = [
   {
     step: '01',
-    title: 'Survei Langsung ke Rumah',
-    desc: 'Amil lapangan mengunjungi calon penerima dari delapan golongan ashnaf untuk mencatat kondisi ekonomi, tanggungan, rumah, kerentanan, dan urgensi secara faktual.',
+    title: 'Survei Lapangan & Verifikasi 8 Ashnaf',
+    desc: 'Amil lapangan mengunjungi rumah calon penerima untuk memverifikasi keabsahan golongan 8 ashnaf dan mencatat kondisi ekonomi (mulai Rp 0), tanggungan, hunian, kerentanan, serta urgensi.',
   },
   {
     step: '02',
-    title: 'Penyetaraan Ukuran Penilaian',
-    desc: 'Karena lima kondisi tersebut berbeda satuannya (rupiah, jumlah anggota keluarga, hingga kondisi rumah), sistem menyetarakan semuanya agar bisa dibandingkan secara adil.',
+    title: 'Pembandingan Acuan UMK & Garis Kemiskinan',
+    desc: 'Penghasilan keluarga dibandingkan terhadap UMK Pemalang 2026 (Rp 2.433.254/bln) dan Garis Kemiskinan BPS (Rp 530.254/kapita/bln) untuk mengklasifikasikan tingkat prioritas C1 dan menandai peringatan bila melebihi UMK.',
   },
   {
     step: '03',
-    title: 'Penyesuaian Bobot Kebijakan',
-    desc: 'Setiap faktor diberi porsi pengaruh sesuai amanah syariah dan prioritas lembaga, sehingga faktor kerentanan ekonomi dan lansia mendapat perhatian lebih kuat.',
+    title: 'Penyetaraan & Bobot Kebijakan Admin Utama',
+    desc: 'Kelima kriteria disetarakan skalanya lalu dibobot sesuai kebijakan lembaga oleh Admin Utama—bukan amil lapangan—untuk mencegah konflik kepentingan maupun manipulasi peringkat.',
   },
   {
     step: '04',
-    title: 'Urutan Prioritas Internal Amil',
-    desc: 'Sistem menyusun daftar antrean dari yang paling mendesak hingga mampu menunggu, agar amil bisa segera menyalurkan bantuan ke keluarga yang paling membutuhkan.',
+    title: 'Antrean Prioritas Internal & Audit Amil',
+    desc: 'Sistem menghasilkan urutan penerima dari yang paling membutuhkan di ruang kerja internal petugas, sambil menjaga martabat dan kerahasiaan identitas mustahik dari laman publik.',
+  },
+];
+
+const REGULATORY_BASIS = [
+  {
+    tag: 'SK Gubernur Jawa Tengah',
+    title: 'UMK Kabupaten Pemalang 2026',
+    value: 'Rp 2.433.254 / bulan',
+    detail:
+      'Menjadi batas acuan kalibrasi 5 tingkat rasio penghasilan pada kriteria C1 (≤25% hingga >100% UMK) serta penanda peringatan verifikasi ulang.',
+  },
+  {
+    tag: 'BPS Kabupaten Pemalang',
+    title: 'Garis Kemiskinan Daerah 2025',
+    value: 'Rp 530.254 / kapita / bulan',
+    detail:
+      'Digunakan bersama jumlah tanggungan keluarga (C2) untuk mengecek apakah pendapatan per jiwa rumah tangga berada di bawah batas kebutuhan dasar daerah.',
+  },
+  {
+    tag: 'UU No. 23 Tahun 2011 · QS. At-Taubah: 60',
+    title: 'Kepatuhan Syariah 8 Ashnaf',
+    value: '8 Golongan Sah Zakat',
+    detail:
+      'Mengatur penyaluran khusus untuk Fakir, Miskin, Amil, Muallaf, Riqab, Gharimin, Fisabilillah, dan Ibnu Sabil—termasuk pengecualian syariah bagi ashnaf non-fakir/miskin.',
+  },
+  {
+    tag: 'Standar BAZNAS & Zakat Core Principles',
+    title: 'Had Kifayah & Efektivitas ACR',
+    value: 'Target ACR ≥ 85%',
+    detail:
+      'Menjadi landasan dimensi penilaian kesejahteraan keluarga (pangan, hunian, tanggungan, kerentanan) serta tolok ukur transparansi rasio penyaluran dana zakat.',
   },
 ];
 
@@ -73,8 +104,12 @@ export const SawNarrativeSection: React.FC = () => (
         number="02"
         label="Alur Prioritas SAW"
         headline="Bagaimana Zakat Diprioritaskan Secara Adil."
-        summary="Lazismu Kabupaten Pemalang menggunakan Sistem Pendukung Keputusan metode SAW agar penyaluran tepat sasaran tanpa pilih kasih, sambil tetap merahasiakan data pribadi mustahik dari konsumsi publik."
-        keyPoints={['5 Pertimbangan Lapangan', 'Penilaian Objektif & Adil', 'Privasi Mustahik Terjaga']}
+        summary="Lazismu Kabupaten Pemalang menerapkan SPK metode SAW 2-Tahap berbasis UMK dan Garis Kemiskinan Kabupaten Pemalang agar penyaluran objektif, sesuai syariah 8 ashnaf, dan tetap melindungi privasi mustahik."
+        keyPoints={[
+          'Acuan UMK Pemalang 2026',
+          '5 Kriteria Survei Lapangan',
+          'Privasi Mustahik Terjaga',
+        ]}
       />
 
       <div className="mb-8">
@@ -114,15 +149,15 @@ export const SawNarrativeSection: React.FC = () => (
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#E4E4E7]">
           <div>
             <div className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#EA580C]">
-              Alur Kerja Keputusan SPK SAW
+              Alur Kerja Keputusan SPK SAW 2-Tahap
             </div>
             <h3 className="font-bebas text-[30px] text-[#18181B] leading-none mt-1">
               Empat Tahap Penentuan Penerima Zakat
             </h3>
           </div>
-          <p className="text-[14px] text-[#52525B] max-w-[48ch]">
-            Seluruh proses berjalan sistematis di sistem internal Lazismu tanpa menampilkan
-            identitas penerima di ruang publik.
+          <p className="text-[14px] text-[#52525B] max-w-[50ch]">
+            Seluruh evaluasi dijalankan sistematis di ruang kerja internal petugas—memadukan
+            standar ekonomi resmi Kabupaten Pemalang dan tata kelola 8 ashnaf.
           </p>
         </div>
 
@@ -136,6 +171,34 @@ export const SawNarrativeSection: React.FC = () => (
               <p className="text-[14px] leading-[1.6] text-[#52525B]">{s.desc}</p>
             </div>
           ))}
+        </div>
+
+        <div className="mt-8 pt-6 border-t border-[#E4E4E7]">
+          <div className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#EA580C] mb-3.5">
+            Landasan Data Resmi & Regulasi Penetapan Prioritas
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {REGULATORY_BASIS.map((ref) => (
+              <div
+                key={ref.title}
+                onPointerMove={handleSpotlightMove}
+                className="spotlight-card rounded-[12px] bg-[#F8F9FA] border border-[#E4E4E7] p-4 flex flex-col justify-between gap-2.5"
+              >
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-[0.05em] text-[#71717A]">
+                    {ref.tag}
+                  </div>
+                  <h4 className="text-[15px] font-bold text-[#18181B] mt-1 leading-snug">
+                    {ref.title}
+                  </h4>
+                  <div className="font-bebas text-[22px] text-[#EA580C] leading-none mt-1.5">
+                    {ref.value}
+                  </div>
+                </div>
+                <p className="text-[13px] leading-[1.55] text-[#52525B]">{ref.detail}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

@@ -43,14 +43,14 @@ export const PenyaluranSection: React.FC<PenyaluranSectionProps> = ({
             }
           }}
           aria-label={`Lihat rincian dokumentasi ${featuredMoment.title}`}
-          className="lg:col-span-7 lg:sticky lg:top-24 group cursor-pointer relative min-h-[410px] rounded-[12px] overflow-hidden flex flex-col justify-between text-white focus-ring transition-all duration-300"
+          className="lg:col-span-7 lg:sticky lg:top-24 group cursor-pointer relative min-h-[340px] sm:min-h-0 sm:aspect-[16/10] rounded-[12px] overflow-hidden flex flex-col justify-between text-white focus-ring transition-all duration-300"
           style={{ backgroundColor: featuredMoment.fallbackBg }}
         >
           <img
             key={featuredMoment.image}
             src={featuredMoment.image}
             alt={featuredMoment.title}
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
           />
           <div
             className="absolute inset-0"

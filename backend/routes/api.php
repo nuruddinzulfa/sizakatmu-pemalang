@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AmilAccountController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DistributionController;
 use App\Http\Controllers\Api\SpkSawController;
@@ -29,10 +30,9 @@ Route::prefix('v1')->group(function () {
         Route::get('/muzakki/transactions', [ZakatController::class, 'transactions']);
     });
 
-    // Khusus Admin Zakat & Amil Lapangan (Data Rahasia Mustahik, SPK SAW, CRUD & Dokumentasi)
+    // Khusus Admin Zakat & Amil Lapangan (Data Rahasia Mustahik, Penyaluran & Dokumentasi)
     Route::middleware('auth.amil')->group(function () {
         Route::get('/spk/evaluate', [SpkSawController::class, 'evaluate']);
-        Route::put('/spk/criteria', [SpkSawController::class, 'updateCriteria']);
 
         Route::post('/mustahiks', [SpkSawController::class, 'storeMustahik']);
         Route::put('/mustahiks/{code}', [SpkSawController::class, 'updateMustahik']);
@@ -46,5 +46,13 @@ Route::prefix('v1')->group(function () {
         Route::post('/stories/{story}', [StoryController::class, 'update']);
         Route::put('/stories/{story}', [StoryController::class, 'update']);
         Route::delete('/stories/{story}', [StoryController::class, 'destroy']);
+    });
+
+    // Khusus Admin Utama (Bobot Prioritas SPK SAW & Manajemen Akun Amil Individual)
+    Route::middleware('auth.admin')->group(function () {
+        Route::put('/spk/criteria', [SpkSawController::class, 'updateCriteria']);
+        Route::get('/amils', [AmilAccountController::class, 'index']);
+        Route::post('/amils', [AmilAccountController::class, 'store']);
+        Route::delete('/amils/{user}', [AmilAccountController::class, 'destroy']);
     });
 });

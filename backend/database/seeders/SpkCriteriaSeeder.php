@@ -12,10 +12,10 @@ class SpkCriteriaSeeder extends Seeder
         $criteria = [
             [
                 'code' => 'C1',
-                'name' => 'Penghasilan per Bulan',
+                'name' => 'Penghasilan vs UMK Pemalang',
                 'type' => 'cost',
                 'weight' => 30,
-                'description' => 'Semakin rendah penghasilan bulanan, semakin tinggi prioritas mustahik.',
+                'description' => 'Skala 1-5 berdasarkan rasio penghasilan terhadap UMK Kab. Pemalang 2026 (Rp 2.433.254/bln).',
             ],
             [
                 'code' => 'C2',

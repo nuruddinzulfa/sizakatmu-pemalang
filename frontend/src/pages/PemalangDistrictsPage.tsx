@@ -111,7 +111,7 @@ export const PemalangDistrictsPage: React.FC<PemalangDistrictsPageProps> = ({
       </header>
 
       <main className="px-[var(--gutter)] py-10 sm:py-14 space-y-10">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#E4E4E7]">
+        <div className="pb-8 border-b border-[#E4E4E7]">
           <div className="max-w-3xl space-y-3">
             <div className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#EA580C]">
               Data Agregat Real-Time · Tanpa Identitas Pribadi Mustahik
@@ -125,12 +125,6 @@ export const PemalangDistrictsPage: React.FC<PemalangDistrictsPageProps> = ({
               Pemalang. Identitas pribadi mustahik tetap dirahasiakan untuk menjaga marwah penerima
               manfaat.
             </p>
-          </div>
-
-          <div className="rounded-[12px] bg-[#FFF7ED] border border-[#FDBA74] px-4 py-3 text-[13px] text-[#9A3412] max-w-sm">
-            <strong>Sinkron Penuh CRUD:</strong> Setiap zakat baru, penambahan/penghapusan mustahik,
-            atau konfirmasi/pembatalan penyaluran dari halaman Admin langsung memperbarui angka
-            kecamatan & ACR di sini.
           </div>
         </div>
 

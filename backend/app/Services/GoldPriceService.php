@@ -37,43 +37,47 @@ class GoldPriceService
 }
 
     private function fetchFromApi(): array
-    {
-        $apiKey = config('services.gold.api_key');
+{
+    $apiKey = config('services.gold.api_key');
 
-        if (!$apiKey) {
-            throw new RuntimeException('Gold API key belum dikonfigurasi.');
-        }
-
-        $currency = config('services.gold.currency', 'IDR');
-
-        $response = Http::timeout(15)
-            ->withHeaders([
-                'x-access-token' => $apiKey,
-                'Accept' => 'application/json',
-            ])
-            ->get("https://www.goldapi.io/api/XAU/{$currency}");
-
-        if (!$response->successful()) {
-            throw new RuntimeException(
-                'Gold API gagal memberikan data. HTTP ' . $response->status()
-            );
-        }
-
-        $data = $response->json();
-
-        $price = $data['price_gram_24k'] ?? null;
-
-        if (!is_numeric($price) || $price <= 0) {
-            throw new RuntimeException('Format harga emas dari API tidak valid.');
-        }
-
-        return [
-            'metal' => 'XAU',
-            'currency' => $currency,
-            'karat' => 24,
-            'price_per_gram' => (int) round($price),
-            'timestamp' => $data['timestamp'] ?? null,
-            'source' => 'GoldAPI.io',
-        ];
+    if (!$apiKey) {
+        throw new RuntimeException(
+            'Gold API key belum dikonfigurasi.'
+        );
     }
+
+    $currency = config('services.gold.currency', 'IDR');
+
+    $response = Http::timeout(15)
+        ->withHeaders([
+            'x-access-token' => $apiKey,
+            'Accept' => 'application/json',
+        ])
+        ->get("https://www.goldapi.io/api/XAU/{$currency}");
+
+    if (!$response->successful()) {
+        throw new RuntimeException(
+            'Gold API gagal memberikan data. HTTP ' . $response->status()
+        );
+    }
+
+    $data = $response->json();
+    $price = $data['price_gram_24k'] ?? null;
+
+    if (!is_numeric($price) || $price <= 0) {
+        throw new RuntimeException(
+            'Format harga emas dari API tidak valid.'
+        );
+    }
+
+    return [
+        'metal' => 'XAU',
+        'currency' => $currency,
+        'karat' => 24,
+        'price_per_gram' => (int) round($price),
+        'timestamp' => $data['timestamp'] ?? null,
+        'source' => 'GoldAPI.io',
+        'is_fallback' => false,
+    ];
+}
 }

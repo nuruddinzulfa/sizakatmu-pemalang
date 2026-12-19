@@ -44,14 +44,18 @@ class ZakatController extends Controller
         'rice_grade' => 'nullable|in:medium,premium',
     ]);
 
-    $goldData = $this->goldPrice->getCurrentPrice();
+    $type = $validated['zakat_type'];
 
-    $validated['gold_price_per_gram'] = $goldData['price_per_gram'];
+    $goldData = null;
 
-    $result = $this->calculator->calculate(
-        $validated['zakat_type'],
-        $validated
-    );
+    if (in_array($type, ['profesi', 'maal', 'perdagangan'], true)) {
+        $goldData = $this->goldPrice->getCurrentPrice();
+
+        $validated['gold_price_per_gram'] =
+            $goldData['price_per_gram'];
+    }
+
+    $result = $this->calculator->calculate($type, $validated);
 
     $result['gold_price'] = $goldData;
 

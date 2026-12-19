@@ -4,19 +4,25 @@ namespace App\Services;
 
 class ZakatCalculatorService
 {
-    public const GOLD_PRICE_PER_GRAM = 1480000;
-    public const NISAB_GOLD_GRAMS = 85;
+     public const NISAB_GOLD_GRAMS = 85;
     public const NISAB_AGRICULTURE_KG = 653;
 
-    /**
-     * Calculate zakat obligation for 5 syariah zakat types.
-     *
-     * @param  array<string, mixed>  $input
-     * @return array<string, mixed>
-     */
     public function calculate(string $type, array $input): array
     {
-        $goldPrice = (int) ($input['gold_price_per_gram'] ?? self::GOLD_PRICE_PER_GRAM);
+        $usesGoldNisab = in_array(
+            $type,
+            ['profesi', 'maal', 'perdagangan'],
+            true
+        );
+
+        $goldPrice = (int) ($input['gold_price_per_gram'] ?? 0);
+
+        if ($usesGoldNisab && $goldPrice <= 0) {
+            throw new \InvalidArgumentException(
+                'Harga emas harus tersedia untuk menghitung nisab zakat.'
+            );
+        }
+
         $nisabAnnual = self::NISAB_GOLD_GRAMS * $goldPrice;
         $nisabMonthly = (int) round($nisabAnnual / 12);
 
@@ -26,7 +32,9 @@ class ZakatCalculatorService
             'perdagangan' => $this->calcPerdagangan($input, $nisabAnnual),
             'pertanian' => $this->calcPertanian($input),
             'fitrah' => $this->calcFitrah($input),
-            default => throw new \InvalidArgumentException("Jenis zakat tidak dikenali: {$type}"),
+            default => throw new \InvalidArgumentException(
+                "Jenis zakat tidak dikenali: {$type}"
+            ),
         };
     }
 

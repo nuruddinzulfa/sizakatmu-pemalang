@@ -34,5 +34,11 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    'gold' => [
+    'api_key' => env('GOLD_API_KEY'),
+    'currency' => env('GOLD_API_CURRENCY', 'IDR'),
+    'cache_minutes' => env('GOLD_PRICE_CACHE_MINUTES', 15),
+    'fallback_price' => env('GOLD_PRICE_FALLBACK', 1480000),
+    ],
 
 ];

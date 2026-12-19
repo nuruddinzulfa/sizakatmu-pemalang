@@ -13,42 +13,53 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use App\Services\GoldPriceService;
 
 class ZakatController extends Controller
 {
+    
     public function __construct(
         private readonly ZakatCalculatorService $calculator,
+        private readonly GoldPriceService $goldPrice,
         private readonly BszCertificateService $bszService
     ) {}
 
-    public function calculate(Request $request): JsonResponse
-    {
-        $validated = $request->validate([
-            'zakat_type' => 'required|in:profesi,maal,perdagangan,pertanian,fitrah',
-            'gold_price_per_gram' => 'nullable|integer|min:100000',
-            'monthly_salary' => 'nullable|integer|min:0',
-            'monthly_bonus' => 'nullable|integer|min:0',
-            'monthly_needs' => 'nullable|integer|min:0',
-            'savings_asset' => 'nullable|integer|min:0',
-            'gold_asset' => 'nullable|integer|min:0',
-            'due_debt' => 'nullable|integer|min:0',
-            'business_capital' => 'nullable|integer|min:0',
-            'business_profit' => 'nullable|integer|min:0',
-            'business_debt' => 'nullable|integer|min:0',
-            'harvest_kg' => 'nullable|integer|min:0',
-            'irrigation_type' => 'nullable|in:irigasi,tadah_hujan',
-            'gabah_price_per_kg' => 'nullable|integer|min:0',
-            'family_members' => 'nullable|integer|min:1',
-            'rice_grade' => 'nullable|in:medium,premium',
-        ]);
+ public function calculate(Request $request): JsonResponse
+{
+    $validated = $request->validate([
+        'zakat_type' => 'required|in:profesi,maal,perdagangan,pertanian,fitrah',
+        'monthly_salary' => 'nullable|integer|min:0',
+        'monthly_bonus' => 'nullable|integer|min:0',
+        'monthly_needs' => 'nullable|integer|min:0',
+        'savings_asset' => 'nullable|integer|min:0',
+        'gold_asset' => 'nullable|integer|min:0',
+        'due_debt' => 'nullable|integer|min:0',
+        'business_capital' => 'nullable|integer|min:0',
+        'business_profit' => 'nullable|integer|min:0',
+        'business_debt' => 'nullable|integer|min:0',
+        'harvest_kg' => 'nullable|integer|min:0',
+        'irrigation_type' => 'nullable|in:irigasi,tadah_hujan',
+        'gabah_price_per_kg' => 'nullable|integer|min:0',
+        'family_members' => 'nullable|integer|min:1',
+        'rice_grade' => 'nullable|in:medium,premium',
+    ]);
 
-        $result = $this->calculator->calculate($validated['zakat_type'], $validated);
+    $goldData = $this->goldPrice->getCurrentPrice();
 
-        return response()->json([
-            'status' => 'ok',
-            'data' => $result,
-        ]);
-    }
+    $validated['gold_price_per_gram'] = $goldData['price_per_gram'];
+
+    $result = $this->calculator->calculate(
+        $validated['zakat_type'],
+        $validated
+    );
+
+    $result['gold_price'] = $goldData;
+
+    return response()->json([
+        'status' => 'ok',
+        'data' => $result,
+    ]);
+}
 
     public function checkout(Request $request): JsonResponse
     {

@@ -8,6 +8,10 @@ use App\Http\Controllers\Api\StoryController;
 use App\Http\Controllers\Api\TransparencyController;
 use App\Http\Controllers\Api\ZakatController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\GoldPriceController;
+
+//khusus publik
+Route::get('/v1/gold-price', GoldPriceController::class);
 
 Route::prefix('v1')->group(function () {
     // Auth Login (Admin Zakat, Amil Lapangan, & Muzakki)

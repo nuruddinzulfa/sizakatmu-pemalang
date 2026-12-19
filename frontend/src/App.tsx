@@ -627,10 +627,8 @@ export default function App() {
       />
 
       <PemalangSummarySection
-        monthly={monthly}
         status={summaryStatus}
         acrMetrics={acrMetrics}
-        subRegions={subRegions}
         onNavigate={navigate}
       />
 

@@ -78,8 +78,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           <div className="hidden lg:flex items-center gap-7 text-[15px] font-medium">
             {[
-              { id: "penghimpunan", label: "Penghimpunan" },
-              { id: "prioritas-saw", label: "Alur SPK SAW" },
+              { id: "penghimpunan", label: "Hitung Zakat" },
+              { id: "prioritas-saw", label: "Prioritas Penerima" },
               { id: "penyaluran", label: "Dokumentasi" },
             ].map((navItem) => (
               <a
@@ -95,7 +95,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               onClick={() => onNavigate("/pemalang")}
               className="py-1 text-white/85 hover:text-white border-b border-transparent hover:border-[#FDBA74] transition-colors focus-ring-dark"
             >
-              Rincian 14 Kec.
+              Laporan Zakat
             </button>
           </div>
 

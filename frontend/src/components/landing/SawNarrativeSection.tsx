@@ -29,20 +29,23 @@ const CRITERIA = [
 const STEPS = [
   {
     title: "Kunjungan.",
-    description: "Petugas menemui keluarga dan memeriksa kelayakannya.",
+    description:
+      "Petugas menemui keluarga dan memeriksa kelayakannya sebagai penerima zakat.",
   },
   {
     title: "Survei.",
-    description: "Petugas mencatat kondisi rumah dan kebutuhan keluarga.",
+    description:
+      "Petugas mencatat penghasilan, tanggungan, kondisi rumah, kerentanan, serta kebutuhan mendesak dan riwayat bantuan.",
   },
   {
-    title: "Penilaian.",
-    description: "Sistem mengurutkan calon penerima berdasarkan hasil survei.",
+    title: "Penilaian SAW.",
+    description:
+      "Sistem menyetarakan skala penilaian, mengalikan nilai setiap kriteria dengan bobotnya, lalu menjumlahkannya untuk menyusun urutan prioritas.",
   },
   {
     title: "Keputusan.",
     description:
-      "Petugas meninjau urutan itu dan menentukan siapa yang dibantu lebih dulu.",
+      "Petugas meninjau hasil perhitungan SPK dan kondisi keluarga sebelum menentukan siapa yang dibantu lebih dulu.",
   },
 ];
 
@@ -176,8 +179,16 @@ export function SawNarrativeSection() {
           </h2>
 
           <p className="mt-4 max-w-[44ch] text-[18px] leading-[1.5] text-[#45454E]">
-            Petugas LAZISMU meninjau kondisi setiap keluarga agar bantuan sampai
-            lebih dulu kepada yang paling membutuhkan.
+            Sistem ini menggunakan Sistem Pendukung Keputusan (SPK) dengan
+            metode SAW (Simple Additive Weighting) untuk membantu menentukan
+            prioritas penerima zakat.
+          </p>
+
+          <p className="mt-3 max-w-[44ch] text-[18px] leading-[1.5] text-[#45454E]">
+            Kondisi setiap keluarga dinilai berdasarkan hasil survei. Setiap
+            kriteria memiliki bobot sesuai tingkat kepentingannya, lalu hasil
+            penilaian dijumlahkan untuk menyusun urutan prioritas. Petugas
+            LAZISMU meninjau hasilnya sebelum menentukan penerima bantuan.
           </p>
         </header>
 

@@ -37,7 +37,7 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
             <ul className="space-y-2 text-[14px] text-white/80">
               <li>
                 <a href="#penghimpunan" className="hover:text-white">
-                  01 · Penghimpunan
+                  01 · Hitung Zakat
                 </a>
               </li>
               <li>

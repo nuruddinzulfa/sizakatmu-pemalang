@@ -10,7 +10,7 @@ import type {
 
 import { formatRupiah } from "../lib/formatters";
 import { MonthlyZakatChart } from "../components/landing/MonthlyZakatChart";
-import { DistributionChart } from "../components/landing/PemalangSummarySection";
+import { DistributionChart } from "../components/pemalang/DistributionChart";
 import { PemalangDistrictDetail } from "../components/pemalang/PemalangDistrictDetail";
 import { PemalangDistrictTable } from "../components/pemalang/PemalangDistrictTable";
 

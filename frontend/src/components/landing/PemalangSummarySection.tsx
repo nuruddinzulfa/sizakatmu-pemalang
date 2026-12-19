@@ -26,7 +26,7 @@ const icons = [
   "M10 3a9 9 0 1 0 11 11H10z M14 2v8h8a9 9 0 0 0-8-8z",
 ];
 
-function DistributionChart({
+export function DistributionChart({
   regions,
   total,
 }: {
@@ -217,7 +217,7 @@ export function PemalangSummarySection({
           onClick={() => onNavigate("/pemalang")}
           className="focus-ring inline-flex h-12 shrink-0 lg:min-w-[264px] lg:translate-y-2 items-center justify-center gap-4 rounded-full bg-[#EA580C] px-6 text-sm font-bold text-white transition-colors hover:bg-[#C2410C]"
         >
-          Lihat rincian 14 kecamatan <IconArrowRight className="size-5" />
+          Lihat penyaluran zakat <IconArrowRight className="size-5" />
         </button>
       </div>
 

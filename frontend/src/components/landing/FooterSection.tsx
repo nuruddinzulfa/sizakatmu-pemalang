@@ -1,11 +1,11 @@
-import React from 'react';
-import { LazismuPemalangLogo } from '../ui/CommonUi';
-import { IconArrowUp } from '../ui/Icons';
+import React from "react";
+import { LazismuPemalangLogo } from "../ui/CommonUi";
+import { IconArrowUp } from "../ui/Icons";
 
 interface FooterSectionProps {
   verifySerialInput: string;
   onChangeVerifySerial: (val: string) => void;
-  onOpenOverlay: (view: 'verify' | 'portal') => void;
+  onOpenOverlay: (view: "verify" | "portal") => void;
   onNavigate: (path: string) => void;
   onScrollToTop: () => void;
 }
@@ -23,8 +23,9 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
         <div className="lg:col-span-4 space-y-4">
           <LazismuPemalangLogo variant="light" />
           <p className="text-[15px] leading-[1.6] text-white/75 max-w-[36ch]">
-            Lembaga Amil Zakat Infaq dan Shadaqah Muhammadiyah Kabupaten Pemalang. Mengelola dana
-            umat secara transparan dan tepat sasaran di empat belas kecamatan.
+            Lembaga Amil Zakat Infaq dan Shadaqah Muhammadiyah Kabupaten
+            Pemalang. Mengelola dana umat secara transparan dan tepat sasaran di
+            empat belas kecamatan.
           </p>
         </div>
 
@@ -41,7 +42,7 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
               </li>
               <li>
                 <a href="#prioritas-saw" className="hover:text-white">
-                  02 · Alur SPK SAW
+                  02 · Prioritas Penerima Zakat
                 </a>
               </li>
               <li>
@@ -65,7 +66,7 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
               <li>
                 <button
                   type="button"
-                  onClick={() => onNavigate('/pemalang')}
+                  onClick={() => onNavigate("/pemalang")}
                   className="hover:text-white"
                 >
                   Rincian 14 Kecamatan
@@ -74,7 +75,7 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
               <li>
                 <button
                   type="button"
-                  onClick={() => onNavigate('/admin')}
+                  onClick={() => onNavigate("/admin")}
                   className="hover:text-white"
                 >
                   Halaman Admin & SPK SAW
@@ -83,7 +84,7 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
               <li>
                 <button
                   type="button"
-                  onClick={() => onOpenOverlay('portal')}
+                  onClick={() => onOpenOverlay("portal")}
                   className="hover:text-white"
                 >
                   Portal Muzakki Pribadi
@@ -92,7 +93,7 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
               <li>
                 <button
                   type="button"
-                  onClick={() => onOpenOverlay('verify')}
+                  onClick={() => onOpenOverlay("verify")}
                   className="hover:text-white"
                 >
                   Verifikasi BSZ QR
@@ -107,13 +108,14 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
             Cek Keaslian Bukti Setor Zakat.
           </h4>
           <p className="text-[14px] text-white/75 mt-1.5 mb-4">
-            Masukkan nomor seri BSZ yang tertera pada bukti setor atau hasil pindai QR.
+            Masukkan nomor seri BSZ yang tertera pada bukti setor atau hasil
+            pindai QR.
           </p>
 
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              onOpenOverlay('verify');
+              onOpenOverlay("verify");
             }}
           >
             <label htmlFor="footer-bsz-serial" className="sr-only">

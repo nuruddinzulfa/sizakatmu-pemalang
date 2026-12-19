@@ -82,11 +82,18 @@ export function MonthlyZakatChart({ data }: { data?: MonthlyZakat[] }) {
         </h3>
         <div className="col-span-2 row-start-2 flex gap-4 text-xs font-semibold text-zinc-700 sm:gap-6 sm:text-sm">
           <span className="flex items-center gap-2">
-            <i className="size-3 rounded-[3px] bg-[#ED5909]" />
+            <i
+              aria-hidden="true"
+              className="size-3 rounded-[3px] bg-[#24262B]"
+            />
             Penghimpunan
           </span>
+
           <span className="flex items-center gap-2">
-            <i className="size-3 rounded-[3px] bg-[#24262B]" />
+            <i
+              aria-hidden="true"
+              className="size-3 rounded-[3px] bg-[#ED5909]"
+            />
             Penyaluran
           </span>
         </div>
@@ -180,17 +187,17 @@ export function MonthlyZakatChart({ data }: { data?: MonthlyZakat[] }) {
                   }}
                   className="relative flex min-w-0 items-end justify-center gap-[2px] hover:bg-orange-50/50 focus-visible:outline-orange-600 sm:gap-[5px]"
                 >
-                  <span
-                    className="w-[32%] max-w-[25px] rounded-t-[2px] bg-[#ED5909] sm:w-[23.5%] sm:rounded-t-[4px]"
-                    style={{ height: (row.collected / max) * 100 + "%" }}
-                  />
+                  {/* Penghimpunan — hitam */}
                   <span
                     className="w-[32%] max-w-[25px] rounded-t-[2px] bg-[#24262B] sm:w-[23.5%] sm:rounded-t-[4px]"
+                    style={{ height: (row.collected / max) * 100 + "%" }}
+                  />
+
+                  {/* Penyaluran — oranye */}
+                  <span
+                    className="w-[32%] max-w-[25px] rounded-t-[2px] bg-[#ED5909] sm:w-[23.5%] sm:rounded-t-[4px]"
                     style={{ height: (row.disbursed / max) * 100 + "%" }}
                   />
-                  <span className="absolute top-full mt-2 text-zinc-700 sm:mt-3 sm:text-sm">
-                    {row.month}
-                  </span>
                 </button>
               ))}
             </div>

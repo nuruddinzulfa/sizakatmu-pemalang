@@ -1,206 +1,271 @@
-import React from 'react';
-import { handleSpotlightMove } from '../../lib/formatters';
-import { SectionHeader } from '../ui/CommonUi';
+import { useId, useState } from "react";
 
-const CRITERIA_NARRATIVES = [
+const QUESTIONS = [
   {
-    code: 'C1',
-    title: 'Penghasilan vs UMK Pemalang',
-    priority: 'Diukur terhadap UMK 2026 (Rp 2.433.254/bln)',
-    narrative:
-      'Pendapatan bulanan keluarga—termasuk rumah tangga tanpa penghasilan tetap (Rp 0)—dibandingkan terhadap UMK Kabupaten Pemalang 2026 dan dipetakan ke 5 tingkat prioritas ekonomi agar penilaian adil dan kebal data ekstrem.',
+    title: "Apa saja yang dinilai?",
+    description: "Lima hal, termasuk penghasilan dan jumlah tanggungan.",
+    icon: "criteria",
   },
   {
-    code: 'C2',
-    title: 'Jumlah Tanggungan',
-    priority: 'Semakin banyak jiwa, semakin utama',
-    narrative:
-      'Menghitung anggota keluarga yang bergantung pada pencari nafkah sekaligus mengukur kecukupan pendapatan per kapita terhadap Garis Kemiskinan BPS Kabupaten Pemalang.',
+    title: "Bagaimana prosesnya?",
+    description: "Dari kunjungan petugas hingga penentuan penerima.",
+    icon: "process",
   },
   {
-    code: 'C3',
-    title: 'Kondisi Tempat Tinggal',
-    priority: 'Semakin memprihatinkan, semakin utama',
-    narrative:
-      'Menilai kelayakan fisik hunian dari hasil survei lapangan amil, mencakup kondisi lantai, dinding, atap, serta status kepemilikan rumah tempat tinggal.',
+    title: "Apa dasar penilaiannya?",
+    description: "Ketentuan penerima zakat dan kondisi ekonomi di Pemalang.",
+    icon: "reference",
+  },
+] as const;
+
+const CRITERIA = [
+  "Penghasilan keluarga setiap bulan",
+  "Jumlah orang yang ditanggung",
+  "Kondisi rumah dan aset keluarga",
+  "Anggota keluarga yang perlu perhatian khusus, seperti lansia atau penyandang disabilitas",
+  "Kebutuhan mendesak dan bantuan yang pernah diterima",
+];
+
+const STEPS = [
+  {
+    title: "Kunjungan.",
+    description: "Petugas menemui keluarga dan memeriksa kelayakannya.",
   },
   {
-    code: 'C4',
-    title: 'Kelompok Rentan',
-    priority: 'Ada lansia/yatim/disabilitas, semakin utama',
-    narrative:
-      'Memberi perhatian khusus bagi rumah tangga yang merawat lansia, penyandang disabilitas, anak yatim, atau ibu tunggal sebagai tulang punggung keluarga.',
+    title: "Survei.",
+    description: "Petugas mencatat kondisi rumah dan kebutuhan keluarga.",
   },
   {
-    code: 'C5',
-    title: 'Urgensi & Riwayat Bantuan',
-    priority: 'Mendesak & belum dibantu, semakin utama',
-    narrative:
-      'Memastikan keluarga dalam kondisi paling darurat dan belum menerima bantuan zakat pada periode berjalan tidak terlewat dari antrean penyaluran.',
+    title: "Penilaian.",
+    description: "Sistem mengurutkan calon penerima berdasarkan hasil survei.",
+  },
+  {
+    title: "Keputusan.",
+    description:
+      "Petugas meninjau urutan itu dan menentukan siapa yang dibantu lebih dulu.",
   },
 ];
 
-const WORKFLOW_STEPS = [
-  {
-    step: '01',
-    title: 'Survei Lapangan & Verifikasi 8 Ashnaf',
-    desc: 'Amil lapangan mengunjungi rumah calon penerima untuk memverifikasi keabsahan golongan 8 ashnaf dan mencatat kondisi ekonomi (mulai Rp 0), tanggungan, hunian, kerentanan, serta urgensi.',
-  },
-  {
-    step: '02',
-    title: 'Pembandingan Acuan UMK & Garis Kemiskinan',
-    desc: 'Penghasilan keluarga dibandingkan terhadap UMK Pemalang 2026 (Rp 2.433.254/bln) dan Garis Kemiskinan BPS (Rp 530.254/kapita/bln) untuk mengklasifikasikan tingkat prioritas C1 dan menandai peringatan bila melebihi UMK.',
-  },
-  {
-    step: '03',
-    title: 'Penyetaraan & Bobot Kebijakan Admin Utama',
-    desc: 'Kelima kriteria disetarakan skalanya lalu dibobot sesuai kebijakan lembaga oleh Admin Utama—bukan amil lapangan—untuk mencegah konflik kepentingan maupun manipulasi peringkat.',
-  },
-  {
-    step: '04',
-    title: 'Antrean Prioritas Internal & Audit Amil',
-    desc: 'Sistem menghasilkan urutan penerima dari yang paling membutuhkan di ruang kerja internal petugas, sambil menjaga martabat dan kerahasiaan identitas mustahik dari laman publik.',
-  },
-];
+function QuestionIcon({ type }: { type: (typeof QUESTIONS)[number]["icon"] }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-6 w-6"
+      aria-hidden="true"
+    >
+      {type === "criteria" && (
+        <>
+          <path d="M9 4H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2" />
+          <rect x="9" y="2" width="6" height="4" rx="1" />
+          <path d="m8.5 13 2.5 2.5 4.5-5" />
+        </>
+      )}
 
-const REGULATORY_BASIS = [
-  {
-    tag: 'SK Gubernur Jawa Tengah',
-    title: 'UMK Kabupaten Pemalang 2026',
-    value: 'Rp 2.433.254 / bulan',
-    detail:
-      'Menjadi batas acuan kalibrasi 5 tingkat rasio penghasilan pada kriteria C1 (≤25% hingga >100% UMK) serta penanda peringatan verifikasi ulang.',
-  },
-  {
-    tag: 'BPS Kabupaten Pemalang',
-    title: 'Garis Kemiskinan Daerah 2025',
-    value: 'Rp 530.254 / kapita / bulan',
-    detail:
-      'Digunakan bersama jumlah tanggungan keluarga (C2) untuk mengecek apakah pendapatan per jiwa rumah tangga berada di bawah batas kebutuhan dasar daerah.',
-  },
-  {
-    tag: 'UU No. 23 Tahun 2011 · QS. At-Taubah: 60',
-    title: 'Kepatuhan Syariah 8 Ashnaf',
-    value: '8 Golongan Sah Zakat',
-    detail:
-      'Mengatur penyaluran khusus untuk Fakir, Miskin, Amil, Muallaf, Riqab, Gharimin, Fisabilillah, dan Ibnu Sabil—termasuk pengecualian syariah bagi ashnaf non-fakir/miskin.',
-  },
-  {
-    tag: 'Standar BAZNAS & Zakat Core Principles',
-    title: 'Had Kifayah & Efektivitas ACR',
-    value: 'Target ACR ≥ 85%',
-    detail:
-      'Menjadi landasan dimensi penilaian kesejahteraan keluarga (pangan, hunian, tanggungan, kerentanan) serta tolok ukur transparansi rasio penyaluran dana zakat.',
-  },
-];
+      {type === "process" && (
+        <>
+          <circle cx="6" cy="6" r="3" />
+          <circle cx="18" cy="18" r="3" />
+          <path d="M9 6h8a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h8" />
+        </>
+      )}
 
-export const SawNarrativeSection: React.FC = () => (
-  <section
-    id="prioritas-saw"
-    className="bg-[#F8F9FA] py-[var(--section-y)] border-b border-[#E4E4E7]"
-  >
-    <div className="px-[var(--gutter)]">
-      <SectionHeader
-        number="02"
-        label="Alur Prioritas SAW"
-        headline="Bagaimana Zakat Diprioritaskan Secara Adil."
-        summary="Lazismu Kabupaten Pemalang menerapkan SPK metode SAW 2-Tahap berbasis UMK dan Garis Kemiskinan Kabupaten Pemalang agar penyaluran objektif, sesuai syariah 8 ashnaf, dan tetap melindungi privasi mustahik."
-        keyPoints={[
-          'Acuan UMK Pemalang 2026',
-          '5 Kriteria Survei Lapangan',
-          'Privasi Mustahik Terjaga',
-        ]}
-      />
+      {type === "reference" && (
+        <path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15" />
+      )}
+    </svg>
+  );
+}
 
-      <div className="mb-8">
-        <div className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#EA580C] mb-3">
-          Lima Pertimbangan Utama Survei Amil (C1 hingga C5)
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-          {CRITERIA_NARRATIVES.map((crit) => (
-            <article
-              key={crit.code}
-              onPointerMove={handleSpotlightMove}
-              className="spotlight-card rounded-[14px] bg-white border border-[#E4E4E7] p-5 flex flex-col justify-between gap-3"
+function Answer({ index }: { index: number }) {
+  if (index === 0) {
+    return (
+      <>
+        <ul className="space-y-3">
+          {CRITERIA.map((criterion) => (
+            <li key={criterion} className="flex items-start gap-3">
+              <span
+                className="mt-[10px] h-2 w-2 shrink-0 rounded-full bg-[#EA580C]"
+                aria-hidden="true"
+              />
+              <span>{criterion}</span>
+            </li>
+          ))}
+        </ul>
+
+        <p className="mt-4 rounded-r-[9px] border-l-[3px] border-[#ED6B1F] bg-[#FFF7F0] px-4 py-3">
+          <strong className="text-[#9A3500]">Contoh</strong>
+          <br />
+          Jika kondisi lain sama, keluarga dengan tanggungan lebih banyak
+          mendapat prioritas lebih tinggi.
+        </p>
+      </>
+    );
+  }
+
+  if (index === 1) {
+    return (
+      <ol className="space-y-3">
+        {STEPS.map((step, stepIndex) => (
+          <li key={step.title} className="flex items-start gap-3">
+            <span
+              aria-hidden="true"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FFF0E5] text-[17px] font-bold text-[#A33400]"
             >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-bebas text-[28px] leading-none text-[#EA580C]">
-                    {crit.code}
-                  </span>
-                  <span className="text-[11px] font-bold uppercase tracking-wide text-[#52525B] bg-[#F4F4F5] px-2 py-0.5 rounded-[6px]">
-                    Kriteria
-                  </span>
-                </div>
-                <h3 className="text-[17px] font-bold text-[#18181B] mt-2 leading-snug">
-                  {crit.title}
-                </h3>
-                <p className="text-[14px] leading-[1.6] text-[#52525B] mt-2">{crit.narrative}</p>
-              </div>
-              <div className="pt-3 border-t border-[#E4E4E7] text-[12px] font-semibold text-[#C2410C]">
-                {crit.priority}
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
+              {stepIndex + 1}
+            </span>
 
-      <div className="rounded-[14px] bg-white border border-[#E4E4E7] p-6 sm:p-7">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#E4E4E7]">
-          <div>
-            <div className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#EA580C]">
-              Alur Kerja Keputusan SPK SAW 2-Tahap
-            </div>
-            <h3 className="font-bebas text-[30px] text-[#18181B] leading-none mt-1">
-              Empat Tahap Penentuan Penerima Zakat
-            </h3>
-          </div>
-          <p className="text-[14px] text-[#52525B] max-w-[50ch]">
-            Seluruh evaluasi dijalankan sistematis di ruang kerja internal petugas—memadukan
-            standar ekonomi resmi Kabupaten Pemalang dan tata kelola 8 ashnaf.
-          </p>
-        </div>
+            <p>
+              <strong className="font-bold text-[#212123]">{step.title}</strong>{" "}
+              {step.description}
+            </p>
+          </li>
+        ))}
+      </ol>
+    );
+  }
 
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          {WORKFLOW_STEPS.map((s) => (
-            <div key={s.step} className="space-y-2">
-              <div className="inline-flex items-center justify-center w-9 h-9 rounded-[8px] bg-[#FFF7ED] border border-[#FDBA74] font-bebas text-[20px] text-[#EA580C]">
-                {s.step}
-              </div>
-              <h4 className="text-[16px] font-bold text-[#18181B]">{s.title}</h4>
-              <p className="text-[14px] leading-[1.6] text-[#52525B]">{s.desc}</p>
-            </div>
-          ))}
-        </div>
+  return (
+    <div className="space-y-4">
+      <p>
+        <strong className="font-bold text-[#212123]">Siapa yang berhak?</strong>
+        <br />
+        Petugas memeriksa apakah calon penerima termasuk salah satu dari delapan
+        golongan penerima zakat (asnaf), seperti fakir dan miskin.
+      </p>
 
-        <div className="mt-8 pt-6 border-t border-[#E4E4E7]">
-          <div className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#EA580C] mb-3.5">
-            Landasan Data Resmi & Regulasi Penetapan Prioritas
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {REGULATORY_BASIS.map((ref) => (
-              <div
-                key={ref.title}
-                onPointerMove={handleSpotlightMove}
-                className="spotlight-card rounded-[12px] bg-[#F8F9FA] border border-[#E4E4E7] p-4 flex flex-col justify-between gap-2.5"
-              >
-                <div>
-                  <div className="text-[11px] font-bold uppercase tracking-[0.05em] text-[#71717A]">
-                    {ref.tag}
-                  </div>
-                  <h4 className="text-[15px] font-bold text-[#18181B] mt-1 leading-snug">
-                    {ref.title}
-                  </h4>
-                  <div className="font-bebas text-[22px] text-[#EA580C] leading-none mt-1.5">
-                    {ref.value}
-                  </div>
-                </div>
-                <p className="text-[13px] leading-[1.55] text-[#52525B]">{ref.detail}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+      <p>
+        <strong className="font-bold text-[#212123]">
+          Bagaimana penghasilan dinilai?
+        </strong>
+        <br />
+        Petugas membandingkan penghasilan keluarga dengan upah minimum Kabupaten
+        Pemalang dan penghasilan per orang dengan garis kemiskinan setempat.
+      </p>
     </div>
-  </section>
-);
+  );
+}
+
+export function SawNarrativeSection() {
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const accordionId = useId();
+
+  return (
+    <section
+      id="prioritas-saw"
+      aria-labelledby={`${accordionId}-heading`}
+      className="scroll-mt-24 bg-[#F8F9FA] px-[var(--gutter)] py-8 text-[#1B1B1E] sm:py-12 lg:py-[60px]"
+    >
+      <div className="mx-auto grid max-w-[1376px] items-start gap-6 lg:grid-cols-[0.41fr_0.59fr] lg:gap-[6%]">
+        <header className="lg:pt-2">
+          <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#B43D05] sm:text-[13px]">
+            02 / Prioritas Penerima Zakat
+          </p>
+
+          <h2
+            id={`${accordionId}-heading`}
+            className="font-bebas mt-3 text-[40px] leading-[1.03] sm:text-[48px] lg:mt-4 lg:text-[clamp(48px,4.2vw,62px)]"
+            style={{ letterSpacing: "0.005em" }}
+          >
+            Siapa yang menerima{" "}
+            <span className="text-[#CC4507]">zakat lebih dulu?</span>
+          </h2>
+
+          <p className="mt-4 max-w-[44ch] text-[18px] leading-[1.5] text-[#45454E]">
+            Petugas LAZISMU meninjau kondisi setiap keluarga agar bantuan sampai
+            lebih dulu kepada yang paling membutuhkan.
+          </p>
+        </header>
+
+        <div className="min-w-0 space-y-3">
+          {QUESTIONS.map((question, index) => {
+            const isOpen = openIndex === index;
+            const triggerId = `${accordionId}-trigger-${index}`;
+            const panelId = `${accordionId}-panel-${index}`;
+
+            return (
+              <div
+                key={question.title}
+                className={`overflow-hidden rounded-[15px] border bg-white shadow-[0_2px_5px_#23211D05] ${
+                  isOpen
+                    ? "border-[#EB722C]"
+                    : "border-[#DCDD E1]".replace(" ", "")
+                }`}
+              >
+                <h3>
+                  <button
+                    id={triggerId}
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() =>
+                      setOpenIndex((current) =>
+                        current === index ? null : index,
+                      )
+                    }
+                    className={`flex min-h-[76px] w-full items-center gap-3 px-3 py-4 text-left outline-offset-[-4px] transition-colors focus-visible:outline-2 focus-visible:outline-[#9E3707] motion-reduce:transition-none sm:gap-4 sm:p-[18px] ${
+                      isOpen
+                        ? "border-b border-[#FFE0CB] bg-[#FFF6EE] text-[#9D3500]"
+                        : "text-[#1B1B1E] hover:bg-[#FFFAF6]"
+                    }`}
+                  >
+                    <span
+                      className={`flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[11px] sm:h-[42px] sm:w-[42px] ${
+                        isOpen
+                          ? "bg-[#E95409] text-white"
+                          : "bg-[#FFF1E7] text-[#C84503]"
+                      }`}
+                    >
+                      <QuestionIcon type={question.icon} />
+                    </span>
+
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[19px] font-bold leading-[1.3] sm:text-[20px]">
+                        {question.title}
+                      </span>
+
+                      {!isOpen && (
+                        <span className="mt-1 block text-[16px] font-normal leading-[1.4] text-[#52525B]">
+                          {question.description}
+                        </span>
+                      )}
+                    </span>
+
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      className={`h-6 w-6 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${
+                        isOpen ? "rotate-180" : ""
+                      }`}
+                    >
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+                </h3>
+
+                <div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={triggerId}
+                  hidden={!isOpen}
+                  className="p-4 text-[18px] leading-[1.45] text-[#353539] sm:px-[22px] sm:pb-5"
+                >
+                  <Answer index={index} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
